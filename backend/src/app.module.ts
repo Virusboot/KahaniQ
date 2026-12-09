@@ -1,0 +1,42 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import { OllamaAiProvider } from './ai/ollama-ai.provider';
+import { AuthController } from './auth/auth.controller';
+import { AuthService } from './auth/auth.service';
+import { JwtStrategy } from './auth/jwt.strategy';
+import { ChatController } from './chat/chat.controller';
+import { ChatService } from './chat/chat.service';
+import { HealthController } from './health/health.controller';
+import { PrismaService } from './prisma/prisma.service';
+import { StoriesController } from './stories/stories.controller';
+import { WalletController } from './wallet/wallet.controller';
+import { WalletService } from './wallet/wallet.service';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    PassportModule,
+    JwtModule.register({
+      secret: process.env.JWT_SECRET ?? 'dev-only-change-in-prod',
+      signOptions: { expiresIn: '7d' },
+    }),
+  ],
+  controllers: [
+    HealthController,
+    AuthController,
+    StoriesController,
+    ChatController,
+    WalletController,
+  ],
+  providers: [
+    PrismaService,
+    AuthService,
+    JwtStrategy,
+    OllamaAiProvider,
+    WalletService,
+    ChatService,
+  ],
+})
+export class AppModule {}
