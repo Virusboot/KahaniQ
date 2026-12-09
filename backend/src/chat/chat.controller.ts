@@ -7,7 +7,7 @@ import {
   Request,
   UseGuards,
 } from '@nestjs/common';
-import { IsString, MinLength } from 'class-validator';
+import { IsString, MaxLength, MinLength } from 'class-validator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChatService } from './chat.service';
@@ -15,6 +15,7 @@ import { ChatService } from './chat.service';
 class SendChatDto {
   @IsString()
   @MinLength(1)
+  @MaxLength(2000)
   message!: string;
 
   @IsString()

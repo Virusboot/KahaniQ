@@ -27,20 +27,28 @@ export class OllamaAiProvider implements AiProvider {
       .filter(Boolean)
       .join('\n');
 
-    const response = await fetch(`${this.baseUrl}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: this.model,
-        stream: false,
-        format: 'json',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...context.recentMessages,
-          { role: 'user', content: context.userMessage },
-        ],
-      }),
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    let response: Response;
+    try {
+      response = await fetch(`${this.baseUrl}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: this.model,
+          stream: false,
+          format: 'json',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            ...context.recentMessages,
+            { role: 'user', content: context.userMessage },
+          ],
+        }),
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
 
     if (!response.ok) {
       throw new ServiceUnavailableException(
