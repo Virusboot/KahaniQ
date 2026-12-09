@@ -1,0 +1,269 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile            Profile?
+  creator            Creator?
+  conversations      Conversation[]
+  storyProgress      StoryProgress[]
+  comments           Comment[]
+  likes              Like[]
+  ratings            Rating[]
+  memoryFacts        MemoryFact[]
+  memorySummaries    MemorySummary[]
+  relationshipStates RelationshipState[]
+  wallet             Wallet?
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  username  String   @unique
+  bio       String?
+  avatarUrl String?
+  language  String   @default("English")
+  streak    Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Creator {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  handle     String   @unique
+  avatarUrl  String?
+  isVerified Boolean  @default(false)
+  stories    Story[]
+  characters Character[]
+}
+
+model Story {
+  id               String   @id @default(cuid())
+  creatorId        String
+  creator          Creator  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  title            String
+  shortDescription String
+  premise          String
+  posterUrl        String
+  language         String   @default("English")
+  genres           String[]
+  isFeatured       Boolean  @default(false)
+  isTrending       Boolean  @default(false)
+  isNew            Boolean  @default(true)
+  isPublished      Boolean  @default(false)
+  chatCount        Int      @default(0)
+  ratingAvg        Float    @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  versions           StoryVersion[]
+  characters         Character[]
+  media              Media[]
+  conversations      Conversation[]
+  progress           StoryProgress[]
+  comments           Comment[]
+  likes              Like[]
+  ratings            Rating[]
+  memoryFacts        MemoryFact[]
+  memorySummaries    MemorySummary[]
+  relationshipStates RelationshipState[]
+}
+
+model StoryVersion {
+  id                String   @id @default(cuid())
+  storyId           String
+  story             Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  versionNumber     Int
+  openingNarration  String
+  openingDialogue   String
+  suggestedReplies  String[]
+  createdAt         DateTime @default(now())
+
+  @@unique([storyId, versionNumber])
+}
+
+model Character {
+  id           String   @id @default(cuid())
+  creatorId    String
+  creator      Creator  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  storyId      String?
+  story        Story?   @relation(fields: [storyId], references: [id], onDelete: SetNull)
+  name         String
+  roleTag      String
+  portraitUrl  String
+  introduction String
+  personality  String
+  background   String
+  speakingStyle String
+  scenario     String
+  systemPrompt String
+  createdAt    DateTime @default(now())
+
+  conversations      Conversation[]
+  relationshipStates RelationshipState[]
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  url       String
+  sortOrder Int      @default(0)
+}
+
+model Conversation {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId     String
+  story       Story     @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  characterId String
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  messages        Message[]
+  memoryFacts     MemoryFact[]
+  memorySummaries MemorySummary[]
+
+  @@unique([userId, storyId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  isUser         Boolean
+  narration      String?
+  dialogue       String?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model StoryProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  progress  Float    @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, storyId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, storyId])
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  score     Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, storyId])
+}
+
+model MemoryFact {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId        String
+  story          Story        @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  fact           String
+  importance     Int          @default(1)
+  createdAt      DateTime     @default(now())
+
+  @@index([userId, storyId])
+}
+
+model MemorySummary {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId        String
+  story          Story        @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  summary        String
+  updatedAt      DateTime     @updatedAt
+
+  @@index([userId, storyId])
+}
+
+model RelationshipState {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId     String
+  story       Story     @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  characterId String
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  affinity    Int       @default(0)
+  trust       Int       @default(0)
+  mood        String    @default("neutral")
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, storyId, characterId])
+}
+
+model Wallet {
+  id           String        @id @default(cuid())
+  userId       String        @unique
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  coinBalance  Int           @default(20)
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+}
+
+model Transaction {
+  id             String   @id @default(cuid())
+  walletId       String
+  wallet         Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  idempotencyKey String   @unique
+  type           String   // DEBIT_AI_CHAT, REFUND_AI_FAILURE, DAILY_BONUS, VERIFIED_PURCHASE
+  coinsDelta     Int
+  description    String
+  status         String   @default("COMPLETED")
+  createdAt      DateTime @default(now())
+
+  @@index([walletId, createdAt])
+}

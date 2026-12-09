@@ -1,0 +1,102 @@
+import { Injectable } from '@nestjs/common';
+import { OllamaAiProvider } from '../ai/ollama-ai.provider';
+import { PrismaService } from '../prisma/prisma.service';
+import { WalletService } from '../wallet/wallet.service';
+
+@Injectable()
+export class ChatService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly wallet: WalletService,
+    private readonly ai: OllamaAiProvider,
+  ) {}
+
+  async sendMessage(params: {
+    userId: string;
+    storyId: string;
+    messageText: string;
+    idempotencyKey: string;
+    coinCost: number;
+  }) {
+    const { userId, storyId, messageText, idempotencyKey, coinCost } = params;
+
+    const story = await this.prisma.story.findUniqueOrThrow({
+      where: { id: storyId },
+      include: { characters: true },
+    });
+    const character = story.characters[0];
+
+    const conversation = await this.prisma.conversation.upsert({
+      where: { userId_storyId: { userId, storyId } },
+      update: {},
+      create: { userId, storyId, characterId: character.id },
+    });
+
+    await this.wallet.debitCoins(
+      userId,
+      coinCost,
+      `debit:${idempotencyKey}`,
+      `Chat turn in ${story.title}`,
+    );
+
+    try {
+      const recent = await this.prisma.message.findMany({
+        where: { conversationId: conversation.id },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      });
+
+      const facts = await this.prisma.memoryFact.findMany({
+        where: { userId, storyId },
+        orderBy: { importance: 'desc' },
+        take: 8,
+      });
+
+      const summary = await this.prisma.memorySummary.findFirst({
+        where: { userId, storyId, conversationId: conversation.id },
+        orderBy: { updatedAt: 'desc' },
+      });
+
+      const aiTurn = await this.ai.generateTurn({
+        characterName: character.name,
+        personality: character.personality,
+        speakingStyle: character.speakingStyle,
+        scenario: character.scenario,
+        language: story.language,
+        memoryFacts: facts.map((f) => f.fact),
+        sceneSummary: summary?.summary,
+        recentMessages: recent.reverse().map((m) => ({
+          role: m.isUser ? 'user' : 'assistant',
+          content: [m.narration, m.dialogue].filter(Boolean).join('\n'),
+        })),
+        userMessage: messageText,
+      });
+
+      await this.prisma.message.createMany({
+        data: [
+          {
+            conversationId: conversation.id,
+            isUser: true,
+            dialogue: messageText,
+          },
+          {
+            conversationId: conversation.id,
+            isUser: false,
+            narration: aiTurn.narration,
+            dialogue: aiTurn.dialogue,
+          },
+        ],
+      });
+
+      return aiTurn;
+    } catch (error) {
+      await this.wallet.refundCoins(
+        userId,
+        coinCost,
+        `refund:${idempotencyKey}`,
+        `Refund for failed AI turn in ${story.title}`,
+      );
+      throw error;
+    }
+  }
+}
