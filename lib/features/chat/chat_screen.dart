@@ -1,0 +1,547 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../core/theme/kahaniq_colors.dart';
+import '../../core/theme/kahaniq_spacing.dart';
+import '../../core/theme/kahaniq_typography.dart';
+import '../../core/widgets/kahaniq_image.dart';
+import '../../core/widgets/primary_button.dart';
+import '../../data/mock_catalog.dart';
+import '../../data/models/story_models.dart';
+
+class ChatScreen extends StatefulWidget {
+  const ChatScreen({super.key, required this.storyId});
+
+  final String storyId;
+
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final TextEditingController _inputController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+
+  late List<ChatMessage> _messages;
+  bool _isTyping = false;
+  bool _showScrollToBottom = false;
+  int _freeMessagesRemaining = 4;
+
+  StoryItem get _story => MockCatalog.stories.firstWhere(
+        (s) => s.id == widget.storyId,
+        orElse: () => MockCatalog.stories.first,
+      );
+
+  StoryCharacter get _character => MockCatalog.characters.firstWhere(
+        (c) => c.id == _story.leadCharacterId,
+        orElse: () => MockCatalog.characters.first,
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+    _messages = [
+      ChatMessage(
+        id: 'm0',
+        isUser: false,
+        narration: _story.openingNarration,
+        dialogue: _story.openingDialogue,
+        timestamp: 'Now',
+      ),
+    ];
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final current = _scrollController.offset;
+    final shouldShow = (maxScroll - current) > 160;
+    if (shouldShow != _showScrollToBottom) {
+      setState(() => _showScrollToBottom = shouldShow);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _inputController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _sendMessage([String? preset]) {
+    final text = (preset ?? _inputController.text).trim();
+    if (text.isEmpty || _isTyping) return;
+
+    if (_freeMessagesRemaining <= 0) {
+      _showLimitBottomSheet();
+      return;
+    }
+
+    _inputController.clear();
+    setState(() {
+      _freeMessagesRemaining--;
+      _messages.add(
+        ChatMessage(
+          id: 'u_${DateTime.now().millisecondsSinceEpoch}',
+          isUser: true,
+          dialogue: text,
+          timestamp: 'Now',
+        ),
+      );
+      _isTyping = true;
+    });
+
+    _scrollToBottom();
+
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (!mounted) return;
+      setState(() {
+        _isTyping = false;
+        _messages.add(
+          ChatMessage(
+            id: 'a_${DateTime.now().millisecondsSinceEpoch}',
+            isUser: false,
+            narration:
+                '${_character.name} pauses for a beat, watching your expression in the warm, quiet light.',
+            dialogue:
+                '"I didn’t expect you to say that. Tell me what you’re really thinking."',
+            timestamp: 'Now',
+          ),
+        );
+      });
+      _scrollToBottom();
+    });
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent + 120,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  void _showLimitBottomSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: KahaniQColors.border,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'Continue Your Story',
+                style: KahaniQTypography.screenHeading.copyWith(fontSize: 22),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'You have used your free daily messages for this chapter. Unlock more messages with your KAHANIQ Coins.',
+                style: KahaniQTypography.secondary,
+              ),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: KahaniQColors.card,
+                  borderRadius: BorderRadius.circular(KahaniQSpacing.radiusMd),
+                  border: Border.all(color: KahaniQColors.border),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Available Balance',
+                            style: KahaniQTypography.metadata),
+                        const SizedBox(height: 4),
+                        Text('120 Coins', style: KahaniQTypography.cardTitle),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text('Chapter Cost', style: KahaniQTypography.metadata),
+                        const SizedBox(height: 4),
+                        Text(
+                          '10 Coins / 20 msgs',
+                          style: KahaniQTypography.secondary.copyWith(
+                            color: KahaniQColors.goldAccent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              KahaniQPrimaryButton(
+                label: 'Recharge & Continue',
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  context.go('/store');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _regenerateLastResponse() {
+    if (_isTyping) return;
+    final lastIdx = _messages.lastIndexWhere((m) => !m.isUser);
+    if (lastIdx == -1) return;
+    setState(() {
+      _messages.removeAt(lastIdx);
+      _isTyping = true;
+    });
+    Future.delayed(const Duration(milliseconds: 800), () {
+      if (!mounted) return;
+      setState(() {
+        _isTyping = false;
+        _messages.add(
+          ChatMessage(
+            id: 'a_${DateTime.now().millisecondsSinceEpoch}',
+            isUser: false,
+            narration:
+                '${_character.name} glances toward the window, choosing their next words carefully.',
+            dialogue:
+                '"Let’s start over for a second. What brought you here tonight, really?"',
+            timestamp: 'Now',
+          ),
+        );
+      });
+      _scrollToBottom();
+    });
+  }
+
+  void _showMemorySheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Story Memory', style: KahaniQTypography.sectionHeading),
+              const SizedBox(height: 8),
+              Text(
+                '${_character.name} remembers your key choices and emotional tone in ${_story.title}.',
+                style: KahaniQTypography.secondary,
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.delete_outline_rounded,
+                    color: KahaniQColors.error),
+                title: const Text('Reset chapter memory'),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Chapter memory cleared')),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showMoreOptions() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.refresh_rounded),
+              title: const Text('Regenerate last response'),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _regenerateLastResponse();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.bookmark_border_rounded),
+              title: const Text('Story information'),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                context.push('/story/${_story.id}');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.psychology_outlined),
+              title: const Text('Memory management'),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _showMemorySheet();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: KahaniQColors.background,
+      appBar: AppBar(
+        backgroundColor: KahaniQColors.secondaryBackground,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => context.pop(),
+        ),
+        titleSpacing: 0,
+        title: GestureDetector(
+          onTap: () => context.push('/character/${_character.id}'),
+          child: Row(
+            children: [
+              KahaniQImage(
+                url: _character.portraitUrl,
+                width: 36,
+                height: 36,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _character.name,
+                      style: KahaniQTypography.cardTitle.copyWith(fontSize: 15),
+                    ),
+                    Text(
+                      _story.genres.first,
+                      style: KahaniQTypography.metadata,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.more_horiz_rounded),
+            onPressed: _showMoreOptions,
+          ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              Expanded(
+            child: ListView.builder(
+              controller: _scrollController,
+              padding: const EdgeInsets.symmetric(
+                horizontal: KahaniQSpacing.pageHorizontal,
+                vertical: KahaniQSpacing.lg,
+              ),
+              itemCount: _messages.length + (_isTyping ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (_isTyping && index == _messages.length) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      '${_character.name.split(' ').first} is writing...',
+                      style: KahaniQTypography.narrativeItalic.copyWith(
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  );
+                }
+
+                final msg = _messages[index];
+                if (msg.isUser) {
+                  return Align(
+                    alignment: Alignment.centerRight,
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 18, left: 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 11,
+                      ),
+                      decoration: BoxDecoration(
+                        color: KahaniQColors.elevated,
+                        borderRadius:
+                            BorderRadius.circular(KahaniQSpacing.radiusLg),
+                        border: Border.all(color: KahaniQColors.border),
+                      ),
+                      child: Text(
+                        msg.dialogue ?? '',
+                        style: KahaniQTypography.body,
+                      ),
+                    ),
+                  );
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 22, right: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (msg.narration != null) ...[
+                        Text(
+                          msg.narration!,
+                          style: KahaniQTypography.narrativeItalic,
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      if (msg.dialogue != null) ...[
+                        Text(
+                          '${_character.name.split(' ').first}:',
+                          style: KahaniQTypography.metadata.copyWith(
+                            color: KahaniQColors.brandAccent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          msg.dialogue!,
+                          style: KahaniQTypography.body.copyWith(
+                            fontSize: 15.5,
+                            height: 1.55,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+
+          // Suggested responses
+          if (_story.suggestedReplies.isNotEmpty)
+            SizedBox(
+              height: 38,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: KahaniQSpacing.pageHorizontal,
+                ),
+                scrollDirection: Axis.horizontal,
+                itemCount: _story.suggestedReplies.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final reply = _story.suggestedReplies[index];
+                  return GestureDetector(
+                    onTap: () => _sendMessage(reply),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: KahaniQColors.card,
+                        borderRadius:
+                            BorderRadius.circular(KahaniQSpacing.radiusPill),
+                        border: Border.all(color: KahaniQColors.border),
+                      ),
+                      child: Text(
+                        reply,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: KahaniQTypography.metadata.copyWith(
+                          color: KahaniQColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+          // Composer
+          SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+              color: KahaniQColors.background,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _inputController,
+                      style: KahaniQTypography.body,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _sendMessage(),
+                      decoration: InputDecoration(
+                        hintText: 'Write your response...',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            KahaniQSpacing.radiusPill,
+                          ),
+                          borderSide:
+                              const BorderSide(color: KahaniQColors.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            KahaniQSpacing.radiusPill,
+                          ),
+                          borderSide:
+                              const BorderSide(color: KahaniQColors.border),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    onPressed: () => _sendMessage(),
+                    style: IconButton.styleFrom(
+                      backgroundColor: KahaniQColors.textPrimary,
+                      foregroundColor: KahaniQColors.background,
+                    ),
+                    icon: const Icon(Icons.arrow_upward_rounded, size: 20),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      if (_showScrollToBottom)
+        Positioned(
+          right: 16,
+          bottom: 112,
+          child: FloatingActionButton.small(
+            backgroundColor: KahaniQColors.elevated,
+            foregroundColor: KahaniQColors.textPrimary,
+            onPressed: _scrollToBottom,
+            child: const Icon(Icons.keyboard_arrow_down_rounded),
+          ),
+        ),
+      ],
+    ),
+    );
+  }
+}
