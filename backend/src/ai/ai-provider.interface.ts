@@ -6,6 +6,7 @@ export interface AiChatContext {
   language: string;
   memoryFacts: string[];
   sceneSummary?: string;
+  relationshipState?: { affinity: number; trust: number; mood: string };
   recentMessages: Array<{ role: 'user' | 'assistant'; content: string }>;
   userMessage: string;
 }
@@ -13,6 +14,7 @@ export interface AiChatContext {
 export interface AiGeneratedTurn {
   narration: string;
   dialogue: string;
+  choices?: string[];
 }
 
 export interface AiProvider {

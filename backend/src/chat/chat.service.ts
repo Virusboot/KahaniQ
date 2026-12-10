@@ -59,6 +59,25 @@ export class ChatService {
         orderBy: { updatedAt: 'desc' },
       });
 
+      const relationship = await this.prisma.relationshipState.upsert({
+        where: {
+          userId_storyId_characterId: {
+            userId,
+            storyId,
+            characterId: character.id,
+          },
+        },
+        update: {},
+        create: {
+          userId,
+          storyId,
+          characterId: character.id,
+          affinity: 0,
+          trust: 0,
+          mood: 'curious',
+        },
+      });
+
       const aiTurn = await this.ai.generateTurn({
         characterName: character.name,
         personality: character.personality,
@@ -67,6 +86,11 @@ export class ChatService {
         language: story.language,
         memoryFacts: facts.map((f) => f.fact),
         sceneSummary: summary?.summary,
+        relationshipState: {
+          affinity: relationship.affinity,
+          trust: relationship.trust,
+          mood: relationship.mood,
+        },
         recentMessages: recent.reverse().map((m) => ({
           role: m.isUser ? 'user' : 'assistant',
           content: [m.narration, m.dialogue].filter(Boolean).join('\n'),

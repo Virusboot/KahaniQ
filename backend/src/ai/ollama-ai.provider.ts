@@ -27,13 +27,16 @@ export class OllamaAiProvider implements AiProvider {
       `Scenario: ${context.scenario}`,
       `Language: ${context.language} (use natural ${context.language}).`,
       context.sceneSummary ? `Scene summary: ${context.sceneSummary}` : '',
+      context.relationshipState
+        ? `Relationship state: affinity=${context.relationshipState.affinity}, trust=${context.relationshipState.trust}, mood=${context.relationshipState.mood}`
+        : '',
       memoryBlock,
       'MEMORY AUTHORITY RULES:',
       '1. VERIFIED USER FACTS are authoritative and override any earlier fictional dialogue.',
       '2. Never invent, guess, or substitute a fictional name for the user.',
       '3. When the user asks about a remembered fact (such as their name), answer directly using VERIFIED USER FACTS.',
       '4. If no reliable memory exists, honestly say you do not remember.',
-      'Respond with JSON: {"narration": "...", "dialogue": "..."}',
+      'Respond with JSON: {"narration": "...", "dialogue": "...", "choices": ["short action 1", "short action 2"]}',
     ]
       .filter(Boolean)
       .join('\n');
@@ -84,6 +87,9 @@ export class OllamaAiProvider implements AiProvider {
     return {
       narration: parsed.narration ?? '',
       dialogue: parsed.dialogue,
+      choices: Array.isArray(parsed.choices)
+        ? parsed.choices.slice(0, 3).map(String)
+        : undefined,
     };
   }
 }
