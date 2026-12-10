@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { OllamaAiProvider } from '../ai/ollama-ai.provider';
+import { AiRouterService } from '../ai/ai-router.service';
 import { MemoryService } from '../memory/memory.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StoryEngineService } from '../story-engine/story-engine.service';
@@ -11,7 +11,7 @@ export class ChatService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly wallet: WalletService,
-    private readonly ai: OllamaAiProvider,
+    private readonly ai: AiRouterService,
     private readonly memory: MemoryService,
     private readonly storyState: StoryStateService,
     private readonly storyEngine: StoryEngineService,

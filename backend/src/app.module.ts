@@ -2,7 +2,10 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { AiRouterService } from './ai/ai-router.service';
+import { GeminiAiProvider } from './ai/gemini-ai.provider';
 import { OllamaAiProvider } from './ai/ollama-ai.provider';
+import { PromptBuilderService } from './ai/prompt-builder.service';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { JwtStrategy } from './auth/jwt.strategy';
@@ -48,7 +51,10 @@ import { WalletService } from './wallet/wallet.service';
     PrismaService,
     AuthService,
     JwtStrategy,
+    PromptBuilderService,
     OllamaAiProvider,
+    GeminiAiProvider,
+    AiRouterService,
     WalletService,
     ChatService,
     MemoryService,
