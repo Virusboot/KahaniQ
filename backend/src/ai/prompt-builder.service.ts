@@ -46,11 +46,19 @@ export class PromptBuilderService {
     }
 
     if (context.storyState) {
-      sections.push(
-        `Authoritative Story State: location=${context.storyState.location ?? 'unknown'}, ` +
-          `inventory=${JSON.stringify(context.storyState.inventory ?? [])}, ` +
-          `clues=${JSON.stringify(context.storyState.clues ?? [])}`,
-      );
+      const parts: string[] = [];
+      if (context.storyState.location) {
+        parts.push(`location=${context.storyState.location}`);
+      }
+      if (Array.isArray(context.storyState.inventory) && context.storyState.inventory.length > 0) {
+        parts.push(`inventory=${JSON.stringify(context.storyState.inventory)}`);
+      }
+      if (Array.isArray(context.storyState.clues) && context.storyState.clues.length > 0) {
+        parts.push(`clues=${JSON.stringify(context.storyState.clues)}`);
+      }
+      if (parts.length > 0) {
+        sections.push(`Authoritative Story State: ${parts.join(', ')}`);
+      }
     }
 
     if (context.activeObjectives?.length) {
