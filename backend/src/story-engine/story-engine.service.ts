@@ -208,6 +208,12 @@ export class StoryEngineService {
           .map((o) => o.key),
       );
       const lowerMsg = userMessage.toLowerCase();
+      const trimmedMsg = userMessage.trim();
+      const isNonMutating =
+        trimmedMsg.endsWith('?') ||
+        /\b(what if|imagine|suppose|maybe|i wonder|don't|do not|didn't|did not|never|not)\b/i.test(
+          trimmedMsg,
+        );
 
       for (const branch of branches) {
         const cond = (branch.conditionJson ?? {}) as {
@@ -249,9 +255,10 @@ export class StoryEngineService {
           );
         const textOk =
           !cond.matchUserText?.length ||
-          cond.matchUserText.some((phrase) =>
-            lowerMsg.includes(phrase.toLowerCase()),
-          );
+          (!isNonMutating &&
+            cond.matchUserText.some((phrase) =>
+              lowerMsg.includes(phrase.toLowerCase()),
+            ));
 
         if (objOk && consumedOk && itemOk && clueOk && textOk) {
           const targetScene = await this.prisma.storyScene.findUnique({
