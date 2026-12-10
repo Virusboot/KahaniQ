@@ -1,13 +1,25 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class ApiClient {
-  ApiClient({
-    this.baseUrl = const String.fromEnvironment(
-      'KAHANIQ_API_URL',
-      defaultValue: 'http://10.0.2.2:3000',
-    ),
-  });
+  ApiClient({String? baseUrl})
+      : baseUrl = baseUrl ??
+            (const String.fromEnvironment('API_BASE_URL').isNotEmpty
+                ? const String.fromEnvironment('API_BASE_URL')
+                : const String.fromEnvironment(
+                    'KAHANIQ_API_URL',
+                    defaultValue: 'http://10.0.2.2:3000',
+                  )) {
+    if (kReleaseMode &&
+        (!this.baseUrl.startsWith('https://') ||
+            this.baseUrl.contains('10.0.2.2') ||
+            this.baseUrl.contains('localhost'))) {
+      throw StateError(
+        'Release builds require HTTPS API_BASE_URL via --dart-define=API_BASE_URL=https://...',
+      );
+    }
+  }
 
   final String baseUrl;
   String? _accessToken;
