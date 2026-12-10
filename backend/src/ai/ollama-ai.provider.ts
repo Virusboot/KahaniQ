@@ -31,11 +31,13 @@ export class OllamaAiProvider implements AiProvider {
         ? `Relationship state: affinity=${context.relationshipState.affinity}, trust=${context.relationshipState.trust}, mood=${context.relationshipState.mood}`
         : '',
       memoryBlock,
-      'MEMORY AUTHORITY RULES:',
+      'MEMORY & ACTION AUTHORITY RULES:',
       '1. VERIFIED USER FACTS are authoritative and override any earlier fictional dialogue.',
       '2. Never invent, guess, or substitute a fictional name for the user.',
       '3. When the user asks about a remembered fact (such as their name), answer directly using VERIFIED USER FACTS.',
       '4. If no reliable memory exists, honestly say you do not remember.',
+      '5. Treat the latest user message as an EXECUTED ACTION. Narrate the direct result and consequence of that exact action immediately—do not replace it with a different action.',
+      '6. Respect existing conversation history; never claim "we just met" if prior messages exist.',
       'Respond with JSON: {"narration": "...", "dialogue": "...", "choices": ["short action 1", "short action 2"]}',
     ]
       .filter(Boolean)
