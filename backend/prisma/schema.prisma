@@ -24,6 +24,7 @@ model User {
   memoryFacts        MemoryFact[]
   memorySummaries    MemorySummary[]
   relationshipStates RelationshipState[]
+  storyStates        StoryState[]
   wallet             Wallet?
 }
 
@@ -81,6 +82,7 @@ model Story {
   memoryFacts        MemoryFact[]
   memorySummaries    MemorySummary[]
   relationshipStates RelationshipState[]
+  storyStates        StoryState[]
 }
 
 model StoryVersion {
@@ -139,6 +141,7 @@ model Conversation {
   messages        Message[]
   memoryFacts     MemoryFact[]
   memorySummaries MemorySummary[]
+  storyStates     StoryState[]
 
   @@unique([userId, storyId])
 }
@@ -266,4 +269,24 @@ model Transaction {
   createdAt      DateTime @default(now())
 
   @@index([walletId, createdAt])
+}
+
+model StoryState {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId        String
+  story          Story        @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  location       String?
+  clues          Json         @default("[]")
+  inventory      Json         @default("[]")
+  objectives     Json         @default("[]")
+  events         Json         @default("[]")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([userId, storyId, conversationId])
+  @@index([userId, storyId])
 }

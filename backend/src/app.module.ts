@@ -12,6 +12,8 @@ import { HealthController } from './health/health.controller';
 import { MemoryController } from './memory/memory.controller';
 import { MemoryService } from './memory/memory.service';
 import { PrismaService } from './prisma/prisma.service';
+import { StoryStateController } from './story-state/story-state.controller';
+import { StoryStateService } from './story-state/story-state.service';
 import { CharactersController } from './stories/characters.controller';
 import { CreatorsController } from './stories/creators.controller';
 import { StoriesController } from './stories/stories.controller';
@@ -36,6 +38,7 @@ import { WalletService } from './wallet/wallet.service';
     ChatController,
     WalletController,
     MemoryController,
+    StoryStateController,
   ],
   providers: [
     PrismaService,
@@ -45,6 +48,7 @@ import { WalletService } from './wallet/wallet.service';
     WalletService,
     ChatService,
     MemoryService,
+    StoryStateService,
   ],
 })
 export class AppModule {}
