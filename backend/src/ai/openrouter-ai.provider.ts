@@ -79,7 +79,7 @@ export class OpenRouterAiProvider implements AiProvider {
         body: JSON.stringify({
           model,
           messages,
-          max_tokens: 350,
+          max_tokens: 800,
         }),
       });
 
@@ -115,6 +115,10 @@ export class OpenRouterAiProvider implements AiProvider {
       };
     } catch (err) {
       if (err instanceof ServiceUnavailableException) throw err;
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      console.warn(
+        `[OpenRouter] model=${model} error=${msg.slice(0, 120)} durationMs=${Date.now() - start}`,
+      );
       throw new ServiceUnavailableException('OpenRouter request failed');
     } finally {
       clearTimeout(timeout);
