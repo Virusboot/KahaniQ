@@ -119,7 +119,17 @@ export class OpenRouterAiProvider implements AiProvider {
       }
 
       raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-      const parsed = JSON.parse(raw) as Partial<AiGeneratedTurn>;
+      let parsed: Partial<AiGeneratedTurn>;
+      try {
+        parsed = JSON.parse(raw) as Partial<AiGeneratedTurn>;
+      } catch {
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          parsed = JSON.parse(jsonMatch[0]) as Partial<AiGeneratedTurn>;
+        } else {
+          parsed = { narration: '', dialogue: raw, choices: [] };
+        }
+      }
       const narration = typeof parsed.narration === 'string' ? parsed.narration.trim() : '';
       const dialogue = typeof parsed.dialogue === 'string' ? parsed.dialogue.trim() : '';
       if (!narration && !dialogue) {
