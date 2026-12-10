@@ -109,10 +109,43 @@ export class OllamaAiProvider implements AiProvider {
       choices: Array.isArray(parsed.choices)
         ? parsed.choices.slice(0, 3).map(String)
         : undefined,
-      stateUpdates:
-        parsed.stateUpdates && typeof parsed.stateUpdates === 'object'
-          ? parsed.stateUpdates
+      stateUpdates: OllamaAiProvider.normalizeStateUpdates(parsed.stateUpdates),
+    };
+  }
+
+  static normalizeStateUpdates(raw: unknown) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return undefined;
+    }
+    const obj = raw as Record<string, unknown>;
+    if (obj.clues && obj.newClues) return undefined;
+    if (obj.inventory && obj.acquiredItems) return undefined;
+    if (obj.objectives && obj.newObjectives) return undefined;
+
+    return {
+      location: typeof obj.location === 'string' ? obj.location : undefined,
+      newClues: Array.isArray(obj.newClues)
+        ? obj.newClues
+        : Array.isArray(obj.clues)
+          ? obj.clues
           : undefined,
+      acquiredItems: Array.isArray(obj.acquiredItems)
+        ? obj.acquiredItems
+        : Array.isArray(obj.inventory)
+          ? obj.inventory
+          : undefined,
+      consumedItemIds: Array.isArray(obj.consumedItemIds)
+        ? obj.consumedItemIds
+        : undefined,
+      newObjectives: Array.isArray(obj.newObjectives)
+        ? obj.newObjectives
+        : Array.isArray(obj.objectives)
+          ? obj.objectives
+          : undefined,
+      completedObjectiveIds: Array.isArray(obj.completedObjectiveIds)
+        ? obj.completedObjectiveIds
+        : undefined,
+      newEvents: Array.isArray(obj.newEvents) ? obj.newEvents : undefined,
     };
   }
 }
