@@ -12,6 +12,8 @@ import { HealthController } from './health/health.controller';
 import { MemoryController } from './memory/memory.controller';
 import { MemoryService } from './memory/memory.service';
 import { PrismaService } from './prisma/prisma.service';
+import { CharactersController } from './stories/characters.controller';
+import { CreatorsController } from './stories/creators.controller';
 import { StoriesController } from './stories/stories.controller';
 import { WalletController } from './wallet/wallet.controller';
 import { WalletService } from './wallet/wallet.service';
@@ -29,6 +31,8 @@ import { WalletService } from './wallet/wallet.service';
     HealthController,
     AuthController,
     StoriesController,
+    CharactersController,
+    CreatorsController,
     ChatController,
     WalletController,
     MemoryController,
