@@ -223,14 +223,25 @@ export class StoryEngineService {
           cond.requiredObjectiveKeys.every((k) => completedObjSet.has(k));
         const consumedOk =
           !cond.requiredConsumedItemIds?.length ||
-          cond.requiredConsumedItemIds.every((id) =>
-            inventory.some((i) => i.id === id && i.consumed === true),
-          );
+          cond.requiredConsumedItemIds.every((id) => {
+            const needle = id.trim().toLowerCase();
+            return inventory.some(
+              (i) =>
+                i.consumed === true &&
+                (i.id.toLowerCase() === needle ||
+                  i.id.toLowerCase().startsWith(`${needle}_`)),
+            );
+          });
         const itemOk =
           !cond.requiredItemIds?.length ||
-          cond.requiredItemIds.every((id) =>
-            inventory.some((i) => i.id === id),
-          );
+          cond.requiredItemIds.every((id) => {
+            const needle = id.trim().toLowerCase();
+            return inventory.some(
+              (i) =>
+                i.id.toLowerCase() === needle ||
+                i.id.toLowerCase().startsWith(`${needle}_`),
+            );
+          });
         const clueOk =
           !cond.requiredClueTitles?.length ||
           cond.requiredClueTitles.every((t) =>

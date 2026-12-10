@@ -233,24 +233,29 @@ export class ObjectiveProgressionService {
     }
 
     if (rules.requiredItemIds?.length) {
-      const itemIds = new Set(
-        snapshot.inventory.map((i) => i.id.trim().toLowerCase()),
-      );
       for (const reqId of rules.requiredItemIds) {
-        if (!itemIds.has(reqId.trim().toLowerCase())) {
+        const needle = reqId.trim().toLowerCase();
+        const matched = snapshot.inventory.some((i) => {
+          const id = i.id.trim().toLowerCase();
+          const normName = i.name.trim().toLowerCase().replace(/\s+/g, '_');
+          return id === needle || id.startsWith(`${needle}_`) || normName === needle || normName.startsWith(`${needle}_`);
+        });
+        if (!matched) {
           return false;
         }
       }
     }
 
     if (rules.requiredConsumedItemIds?.length) {
-      const consumedIds = new Set(
-        snapshot.inventory
-          .filter((i) => i.consumed === true)
-          .map((i) => i.id.trim().toLowerCase()),
-      );
       for (const reqId of rules.requiredConsumedItemIds) {
-        if (!consumedIds.has(reqId.trim().toLowerCase())) {
+        const needle = reqId.trim().toLowerCase();
+        const matched = snapshot.inventory.some((i) => {
+          if (i.consumed !== true) return false;
+          const id = i.id.trim().toLowerCase();
+          const normName = i.name.trim().toLowerCase().replace(/\s+/g, '_');
+          return id === needle || id.startsWith(`${needle}_`) || normName === needle || normName.startsWith(`${needle}_`);
+        });
+        if (!matched) {
           return false;
         }
       }
