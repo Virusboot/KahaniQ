@@ -27,8 +27,11 @@ describe('AiRouterService & PromptBuilderService', () => {
     expect(prompt).toContain(PROMPT_VERSION);
     expect(prompt).toContain('Elena');
     expect(prompt).toContain("User's name is Ananya");
-    expect(prompt).toContain('Hinglish');
+    expect(prompt).toContain('Story Language: Hindi (Primary)');
     expect(prompt).toContain('affinity=10, trust=8, mood=curious');
+
+    const enPrompt = builder.buildSystemPrompt({ ...sampleContext, language: 'English' });
+    expect(enPrompt).toContain('Story Language: English');
   });
 
   it('FREE mode uses Ollama and never calls GeminiAiProvider', async () => {

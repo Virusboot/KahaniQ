@@ -12,7 +12,9 @@ export class PromptBuilderService {
       `Personality: ${context.personality}`,
       `Speaking Style: ${context.speakingStyle}`,
       `Scenario: ${context.scenario}`,
-      `Language Preference: ${context.language}. Match the user's language naturally (English, Hindi, or Hinglish). Do not force Hindi if the user writes in English.`,
+      context.language.trim().toLowerCase() === 'english'
+        ? `Story Language: English. Narration and dialogue MUST be in natural English. Do not translate English stories into Hindi.`
+        : `Story Language: Hindi (Primary). Understand both Hindi and Hinglish user input, and respond in natural, conversational Hindi by default. Avoid unnecessary English words and robotic translations.`,
     ];
 
     if (context.currentChapterTitle || context.currentSceneTitle) {
