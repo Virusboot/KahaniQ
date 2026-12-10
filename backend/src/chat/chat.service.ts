@@ -264,7 +264,12 @@ export class ChatService {
     if (takeMatch) {
       const parts = takeMatch[1]
         .split(/\s+and\s+|,/i)
-        .map((p) => p.replace(/^the\s+/i, '').trim())
+        .map((p) =>
+          p
+            .replace(/^the\s+/i, '')
+            .replace(/\s+(?:from|in|on|inside|under|near)\s+.*$/i, '')
+            .trim(),
+        )
         .filter((p) => p.length >= 2);
       for (const name of parts) {
         const id = name.toLowerCase().replace(/\s+/g, '_');
@@ -277,11 +282,16 @@ export class ChatService {
     );
     if (useMatch) {
       const targetName = useMatch[1].trim().toLowerCase();
+      const targetId = targetName.replace(/\s+/g, '_');
       for (const item of inventory) {
+        const itemName = item.name.toLowerCase();
+        const itemId = item.id.toLowerCase();
         if (
           !item.consumed &&
-          (item.name.toLowerCase() === targetName ||
-            item.id === targetName.replace(/\s+/g, '_'))
+          (itemName === targetName ||
+            itemName.startsWith(`${targetName} `) ||
+            itemId === targetId ||
+            itemId.startsWith(`${targetId}_`))
         ) {
           consumedItemIds.push(item.id);
         }
