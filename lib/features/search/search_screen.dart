@@ -29,7 +29,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final resultsAsync = ref.watch(searchStoriesProvider(_query));
-    final results = resultsAsync.valueOrNull ?? const [];
 
     return Scaffold(
       backgroundColor: KahaniQColors.background,
@@ -147,14 +146,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
             ),
 
-            if (results.isEmpty)
+            if (resultsAsync.isLoading)
+              const SliverFillRemaining(
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (resultsAsync.hasError)
+              SliverFillRemaining(
+                child: KahaniQErrorState(
+                  message: 'Search failed. Please check your connection.',
+                  onRetry: () => ref.invalidate(searchStoriesProvider(_query)),
+                ),
+              )
+            else if ((resultsAsync.valueOrNull ?? const []).isEmpty)
               SliverFillRemaining(
                 child: KahaniQEmptyState(
                   icon: Icons.search_off_rounded,
                   title: 'No stories found',
                   message:
-                      'Try another keyword or clear your genre and language filters.',
-                  actionLabel: 'Reset filters',
+                      'Try another keyword or clear your search.',
+                  actionLabel: 'Reset search',
                   onAction: () {
                     _controller.clear();
                     setState(() {
@@ -180,7 +190,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                      final story = results[index];
+                      final story = (resultsAsync.valueOrNull ?? const [])[index];
                       return StoryPosterCard(
                         title: story.title,
                         posterUrl: story.posterUrl,
@@ -190,7 +200,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         onTap: () => context.push('/story/${story.id}'),
                       );
                     },
-                    childCount: results.length,
+                    childCount: (resultsAsync.valueOrNull ?? const []).length,
                   ),
                 ),
               ),

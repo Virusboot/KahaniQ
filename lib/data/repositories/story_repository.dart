@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api_client.dart';
-import '../mock_catalog.dart';
 import '../models/story_models.dart';
 
 final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
@@ -24,33 +23,20 @@ class StoryRepository {
   final ApiClient _api;
 
   Future<List<StoryItem>> fetchStories() async {
-    try {
-      final data = await _api.get('/stories');
-      if (data is List && data.isNotEmpty) {
-        return data.map((e) => _fromJson(e as Map<String, dynamic>)).toList();
-      }
-      return MockCatalog.stories;
-    } catch (_) {
-      return MockCatalog.stories;
+    final data = await _api.get('/stories');
+    if (data is List) {
+      return data.map((e) => _fromJson(e as Map<String, dynamic>)).toList();
     }
+    return const [];
   }
 
   Future<List<StoryItem>> searchStories(String query) async {
     final q = query.trim();
-    try {
-      final data = await _api.get('/stories?q=${Uri.encodeComponent(q)}');
-      if (data is List) {
-        return data.map((e) => _fromJson(e as Map<String, dynamic>)).toList();
-      }
-    } catch (_) {}
-    if (q.isEmpty) return MockCatalog.stories;
-    final lower = q.toLowerCase();
-    return MockCatalog.stories
-        .where((s) =>
-            s.title.toLowerCase().contains(lower) ||
-            s.creator.name.toLowerCase().contains(lower) ||
-            s.genres.any((g) => g.toLowerCase().contains(lower)))
-        .toList();
+    final data = await _api.get('/stories?q=${Uri.encodeComponent(q)}');
+    if (data is List) {
+      return data.map((e) => _fromJson(e as Map<String, dynamic>)).toList();
+    }
+    return const [];
   }
 
   StoryItem _fromJson(Map<String, dynamic> json) {

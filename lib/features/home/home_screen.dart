@@ -6,6 +6,7 @@ import '../../core/theme/kahaniq_spacing.dart';
 import '../../core/theme/kahaniq_typography.dart';
 import '../../core/widgets/kahaniq_image.dart';
 import '../../core/widgets/primary_button.dart';
+import '../../core/widgets/state_views.dart';
 import '../../core/widgets/story_poster_card.dart';
 import '../../data/mock_catalog.dart';
 import '../../data/models/story_models.dart';
@@ -53,26 +54,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final storiesAsync = ref.watch(storiesProvider);
-    final allStories = storiesAsync.valueOrNull ?? MockCatalog.stories;
-    final filtered = _filterStories(allStories);
-    final featured = allStories.firstWhere(
-      (s) => s.isFeatured,
-      orElse: () => allStories.first,
-    );
-    final trending = allStories.where((s) => s.isTrending).toList();
-    final newReleased = allStories.where((s) => s.isNew).toList();
-    final similarTo = allStories.reversed.toList();
-    final popularGames = allStories
-        .where((s) => s.genres.contains('Fantasy') || s.genres.contains('Adventure'))
-        .toList();
-    final topStories = allStories;
-    final exploreMore = allStories.where((s) => s.isIndian).toList();
-
     return Scaffold(
       backgroundColor: KahaniQColors.background,
       body: SafeArea(
         bottom: false,
-        child: CustomScrollView(
+        child: storiesAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (err, _) => KahaniQErrorState(
+            message: 'Could not load stories. Check your connection and try again.',
+            onRetry: () => ref.invalidate(storiesProvider),
+          ),
+          data: (allStories) {
+            if (allStories.isEmpty) {
+              return KahaniQEmptyState(
+                icon: Icons.auto_stories_outlined,
+                title: 'No stories published yet',
+                message: 'Pull to refresh or check back soon for new stories.',
+                actionLabel: 'Refresh',
+                onAction: () => ref.invalidate(storiesProvider),
+              );
+            }
+            final filtered = _filterStories(allStories);
+            final featured = allStories.firstWhere(
+              (s) => s.isFeatured,
+              orElse: () => allStories.first,
+            );
+            final trending = allStories.where((s) => s.isTrending).toList();
+            final newReleased = allStories.where((s) => s.isNew).toList();
+            final similarTo = allStories.reversed.toList();
+            final popularGames = allStories
+                .where((s) =>
+                    s.genres.contains('Fantasy') ||
+                    s.genres.contains('Adventure'))
+                .toList();
+            final topStories = allStories;
+            final exploreMore = allStories.where((s) => s.isIndian).toList();
+
+            return CustomScrollView(
           slivers: [
             // Header
             SliverToBoxAdapter(
@@ -400,7 +418,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
             const SliverToBoxAdapter(child: SizedBox(height: 32)),
           ],
-        ),
+        );
+      },
+    ),
       ),
     );
   }
