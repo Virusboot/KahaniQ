@@ -44,4 +44,25 @@ describe('StoryStateService', () => {
     expect(updateArg.inventory[0].consumed).toBe(true);
     expect(updateArg.objectives[0].status).toBe('completed');
   });
+
+  it('supports acquiring multiple distinct items without merging them', async () => {
+    const upsertMock = jest.fn();
+    const prismaMock = {
+      storyState: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        upsert: upsertMock,
+      },
+    } as any;
+
+    const service = new StoryStateService(prismaMock);
+    await service.applyValidatedUpdates('u1', 's1', 'conv1', {
+      acquiredItems: [
+        { id: 'silver_key', name: 'silver key' },
+        { id: 'flashlight', name: 'flashlight' },
+      ],
+    });
+
+    const createArg = upsertMock.mock.calls[0][0].create;
+    expect(createArg.inventory).toHaveLength(2);
+  });
 });

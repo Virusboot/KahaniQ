@@ -229,12 +229,17 @@ export class ChatService {
     }
 
     const takeMatch = messageText.match(
-      /\b(?:take|pick up|grab)\s+(?:the\s+)?([a-z][a-z\s]{2,30}?)(?:[.!?,]|$)/i,
+      /\b(?:take|pick up|grab)\s+(?:the\s+)?([a-z][a-z\s,]{2,60}?)(?:[.!?]|$)/i,
     );
     if (takeMatch) {
-      const name = takeMatch[1].trim();
-      const id = name.toLowerCase().replace(/\s+/g, '_');
-      acquiredItems.push({ id, name });
+      const parts = takeMatch[1]
+        .split(/\s+and\s+|,/i)
+        .map((p) => p.replace(/^the\s+/i, '').trim())
+        .filter((p) => p.length >= 2);
+      for (const name of parts) {
+        const id = name.toLowerCase().replace(/\s+/g, '_');
+        acquiredItems.push({ id, name });
+      }
     }
 
     const useMatch = messageText.match(
