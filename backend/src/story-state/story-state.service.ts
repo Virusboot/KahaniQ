@@ -89,10 +89,14 @@ export class StoryStateService {
       ? [...(existing!.events as Array<Record<string, unknown>>)]
       : [];
 
-    const nextLocation =
-      typeof proposed.location === 'string' && proposed.location.trim()
-        ? proposed.location.trim().slice(0, 120)
-        : existing?.location ?? null;
+    const rawLoc =
+      typeof proposed.location === 'string' ? proposed.location.trim() : '';
+    const isValidLoc =
+      rawLoc.length > 0 &&
+      !/^(unknown|null|none|n\/a|optional)$/i.test(rawLoc);
+    const nextLocation = isValidLoc
+      ? rawLoc.slice(0, 120)
+      : existing?.location ?? null;
 
     if (Array.isArray(proposed.newClues)) {
       for (const c of proposed.newClues) {
