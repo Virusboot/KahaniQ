@@ -361,6 +361,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     style: KahaniQTypography.cardTitle),
                 subtitle: Text(c['handle'] as String? ?? '',
                     style: KahaniQTypography.metadata),
+                onTap: () => context.push('/creator/${c['id']}'),
               );
             },
             childCount: creators.length,

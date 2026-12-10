@@ -5,6 +5,7 @@ import '../../features/auth/splash_screen.dart';
 import '../../features/character/character_detail_screen.dart';
 import '../../features/chat/chat_screen.dart';
 import '../../features/chat/chats_list_screen.dart';
+import '../../features/creator/creator_profile_screen.dart';
 import '../../features/creator/creator_studio_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/profile/profile_screen.dart';
@@ -96,6 +97,13 @@ final GoRouter appRouter = GoRouter(
       path: '/settings',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/creator/:id',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => CreatorProfileScreen(
+        creatorId: state.pathParameters['id']!,
+      ),
     ),
     GoRoute(
       path: '/creator-studio',
