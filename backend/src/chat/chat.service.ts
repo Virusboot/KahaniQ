@@ -218,6 +218,16 @@ export class ChatService {
     const acquiredItems: Array<{ id: string; name: string }> = [];
     const consumedItemIds: string[] = [];
 
+    const trimmed = messageText.trim();
+    const isQuestionOrNegated =
+      trimmed.endsWith('?') ||
+      /\b(don't|do not|never|not|what if|could i|should i|would i)\b/i.test(
+        trimmed,
+      );
+    if (isQuestionOrNegated) {
+      return { acquiredItems, consumedItemIds };
+    }
+
     const takeMatch = messageText.match(
       /\b(?:take|pick up|grab)\s+(?:the\s+)?([a-z][a-z\s]{2,30}?)(?:[.!?,]|$)/i,
     );
@@ -232,14 +242,14 @@ export class ChatService {
     );
     if (useMatch) {
       const targetName = useMatch[1].trim().toLowerCase();
-      const match = inventory.find(
-        (item) =>
+      for (const item of inventory) {
+        if (
           !item.consumed &&
           (item.name.toLowerCase() === targetName ||
-            item.id === targetName.replace(/\s+/g, '_')),
-      );
-      if (match) {
-        consumedItemIds.push(match.id);
+            item.id === targetName.replace(/\s+/g, '_'))
+        ) {
+          consumedItemIds.push(item.id);
+        }
       }
     }
 
