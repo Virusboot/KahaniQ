@@ -17,7 +17,11 @@ export class AiRouterService implements AiProvider {
   ) {}
 
   getRoutingMode(): AiRoutingMode {
-    const raw = (process.env.AI_ROUTING_MODE ?? 'FREE').toUpperCase();
+    const raw = (
+      process.env.AI_ROUTING_MODE ??
+      process.env.AI_PROVIDER_MODE ??
+      'FREE'
+    ).toUpperCase();
     if (raw === 'PAID' || raw === 'AUTO') return raw;
     return 'FREE';
   }

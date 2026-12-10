@@ -66,6 +66,7 @@ export class OpenRouterAiProvider implements AiProvider {
       : 30000;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const start = Date.now();
 
     try {
       const response = await fetch(`${this.baseUrl}/chat/completions`, {
@@ -84,6 +85,9 @@ export class OpenRouterAiProvider implements AiProvider {
       });
 
       if (!response.ok) {
+        console.warn(
+          `[OpenRouter] model=${model} status=${response.status} durationMs=${Date.now() - start}`,
+        );
         throw new ServiceUnavailableException(
           `OpenRouter HTTP ${response.status} for ${model}`,
         );
@@ -92,12 +96,16 @@ export class OpenRouterAiProvider implements AiProvider {
       const data = (await response.json()) as {
         choices?: Array<{ message?: { content?: string } }>;
       };
-      const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
+      let raw = data.choices?.[0]?.message?.content?.trim() ?? '';
       if (!raw) {
         throw new ServiceUnavailableException('Empty OpenRouter response');
       }
 
+      raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
       const parsed = JSON.parse(raw) as Partial<AiGeneratedTurn>;
+      console.log(
+        `[OpenRouter] model=${model} status=${response.status} durationMs=${Date.now() - start}`,
+      );
       return {
         narration: typeof parsed.narration === 'string' ? parsed.narration : '',
         dialogue: typeof parsed.dialogue === 'string' ? parsed.dialogue : '',
