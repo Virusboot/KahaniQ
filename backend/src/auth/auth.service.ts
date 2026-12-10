@@ -62,4 +62,28 @@ export class AuthService {
     });
     return { accessToken, userId: user.id };
   }
+
+  async deleteAccount(userId: string, confirmation: string) {
+    if (confirmation !== 'DELETE_MY_ACCOUNT') {
+      throw new UnauthorizedException(
+        'Confirmation must be DELETE_MY_ACCOUNT',
+      );
+    }
+
+    const existing = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+    if (!existing) {
+      return { deleted: true, alreadyDeleted: true };
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.storyEvent.deleteMany({ where: { userId } });
+      await tx.objectiveProgress.deleteMany({ where: { userId } });
+      await tx.user.delete({ where: { id: userId } });
+    });
+
+    return { deleted: true };
+  }
 }

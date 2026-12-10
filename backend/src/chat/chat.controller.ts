@@ -1,12 +1,14 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
   Request,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PrismaService } from '../prisma/prisma.service';
@@ -38,6 +40,26 @@ export class ChatController {
       include: { story: true, character: true },
       orderBy: { updatedAt: 'desc' },
     });
+  }
+
+  @Delete('conversations/:conversationId')
+  async deleteConversation(
+    @Param('conversationId') conversationId: string,
+    @Request() req: { user: { userId: string } },
+  ) {
+    const conv = await this.prisma.conversation.findFirst({
+      where: { id: conversationId, userId: req.user.userId },
+      select: { id: true },
+    });
+    if (!conv) {
+      return { deleted: false, notFound: true };
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.storyEvent.deleteMany({ where: { conversationId: conv.id, userId: req.user.userId } });
+      await tx.objectiveProgress.deleteMany({ where: { conversationId: conv.id, userId: req.user.userId } });
+      await tx.conversation.delete({ where: { id: conv.id } });
+    });
+    return { deleted: true };
   }
 
   @Get('conversations/:storyId/messages')
