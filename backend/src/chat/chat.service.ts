@@ -121,6 +121,27 @@ export class ChatService {
         messageText,
       );
 
+      if (aiTurn.narration) {
+        const existingSummary = await this.prisma.memorySummary.findFirst({
+          where: { userId, storyId, conversationId: conversation.id },
+        });
+        if (existingSummary) {
+          await this.prisma.memorySummary.update({
+            where: { id: existingSummary.id },
+            data: { summary: aiTurn.narration },
+          });
+        } else {
+          await this.prisma.memorySummary.create({
+            data: {
+              userId,
+              storyId,
+              conversationId: conversation.id,
+              summary: aiTurn.narration,
+            },
+          });
+        }
+      }
+
       return aiTurn;
     } catch (error) {
       await this.wallet.refundCoins(

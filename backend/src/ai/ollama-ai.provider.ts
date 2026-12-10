@@ -43,8 +43,11 @@ export class OllamaAiProvider implements AiProvider {
       .filter(Boolean)
       .join('\n');
 
+    const timeoutMs = process.env.OLLAMA_TIMEOUT_MS
+      ? Number(process.env.OLLAMA_TIMEOUT_MS)
+      : 45000;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000);
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
     let response: Response;
     try {
       response = await fetch(`${this.baseUrl}/api/chat`, {
@@ -62,6 +65,11 @@ export class OllamaAiProvider implements AiProvider {
           ],
         }),
       });
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') {
+        throw new ServiceUnavailableException('AI inference timed out');
+      }
+      throw new ServiceUnavailableException('AI provider unreachable');
     } finally {
       clearTimeout(timeout);
     }
@@ -80,7 +88,13 @@ export class OllamaAiProvider implements AiProvider {
     if (!jsonMatch) {
       throw new ServiceUnavailableException('Malformed AI response');
     }
-    const parsed = JSON.parse(jsonMatch[0]) as Partial<AiGeneratedTurn>;
+
+    let parsed: Partial<AiGeneratedTurn>;
+    try {
+      parsed = JSON.parse(jsonMatch[0]) as Partial<AiGeneratedTurn>;
+    } catch {
+      throw new ServiceUnavailableException('Malformed AI JSON response');
+    }
 
     if (!parsed.dialogue) {
       throw new ServiceUnavailableException('Malformed AI response');
