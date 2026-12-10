@@ -105,13 +105,13 @@ export class OllamaAiProvider implements AiProvider {
       throw new ServiceUnavailableException('Malformed AI JSON response');
     }
 
-    if (!parsed.dialogue) {
+    if (!parsed.dialogue && !parsed.narration) {
       throw new ServiceUnavailableException('Malformed AI response');
     }
 
     return {
       narration: parsed.narration ?? '',
-      dialogue: parsed.dialogue,
+      dialogue: parsed.dialogue ?? '',
       choices: Array.isArray(parsed.choices)
         ? parsed.choices.slice(0, 3).map(String)
         : undefined,
