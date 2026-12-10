@@ -82,4 +82,28 @@ describe('AiRouterService & PromptBuilderService', () => {
     );
     expect(mockGemini.generateTurn).not.toHaveBeenCalled();
   });
+
+  it('FREE mode tries OpenRouter when configured and falls back to Ollama on failure', async () => {
+    process.env.AI_ROUTING_MODE = 'FREE';
+    const mockPrisma: any = {
+      aiUsageLog: { create: jest.fn().mockResolvedValue({}) },
+    };
+    const mockOllama: any = {
+      generateTurn: jest.fn().mockResolvedValue({
+        narration: 'Fallback.',
+        dialogue: 'Ollama here.',
+      }),
+    };
+    const mockOpenRouter: any = {
+      isConfigured: jest.fn().mockReturnValue(true),
+      getCandidateModels: jest.fn().mockReturnValue(['google/gemma-4-31b-it:free']),
+      generateTurn: jest.fn().mockRejectedValue(new ServiceUnavailableException('Rate limited')),
+    };
+
+    const router = new AiRouterService(mockPrisma, mockOllama, {} as any, mockOpenRouter);
+    const res = await router.generateTurn(sampleContext, 'u1');
+    expect(res.dialogue).toBe('Ollama here.');
+    expect(mockOpenRouter.generateTurn).toHaveBeenCalledTimes(1);
+    expect(mockOllama.generateTurn).toHaveBeenCalledTimes(1);
+  });
 });

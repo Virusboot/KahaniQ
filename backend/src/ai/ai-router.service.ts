@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AiChatContext, AiGeneratedTurn, AiProvider } from './ai-provider.interface';
 import { GeminiAiProvider } from './gemini-ai.provider';
 import { OllamaAiProvider } from './ollama-ai.provider';
+import { OpenRouterAiProvider } from './openrouter-ai.provider';
 
 export type AiRoutingMode = 'FREE' | 'PAID' | 'AUTO';
 
@@ -12,6 +13,7 @@ export class AiRouterService implements AiProvider {
     private readonly prisma: PrismaService,
     private readonly ollama: OllamaAiProvider,
     private readonly gemini: GeminiAiProvider,
+    private readonly openRouter?: OpenRouterAiProvider,
   ) {}
 
   getRoutingMode(): AiRoutingMode {
@@ -60,7 +62,20 @@ export class AiRouterService implements AiProvider {
 
       if (mode === 'FREE') {
         // FREE mode never calls a paid provider automatically.
-        result = await this.ollama.generateTurn(context);
+        if (this.openRouter?.isConfigured()) {
+          try {
+            providerName = 'openrouter';
+            modelName =
+              this.openRouter.getCandidateModels()[0] ?? 'openrouter-free';
+            result = await this.openRouter.generateTurn(context);
+          } catch {
+            providerName = 'ollama';
+            modelName = process.env.OLLAMA_MODEL ?? 'llama3.2:3b';
+            result = await this.ollama.generateTurn(context);
+          }
+        } else {
+          result = await this.ollama.generateTurn(context);
+        }
       } else if (mode === 'PAID') {
         const spend = await this.getCurrentMonthSpendInr();
         if (spend >= this.getMonthlyBudgetInr()) {

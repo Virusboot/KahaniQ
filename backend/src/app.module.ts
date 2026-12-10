@@ -5,6 +5,7 @@ import { PassportModule } from '@nestjs/passport';
 import { AiRouterService } from './ai/ai-router.service';
 import { GeminiAiProvider } from './ai/gemini-ai.provider';
 import { OllamaAiProvider } from './ai/ollama-ai.provider';
+import { OpenRouterAiProvider } from './ai/openrouter-ai.provider';
 import { PromptBuilderService } from './ai/prompt-builder.service';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
@@ -54,6 +55,7 @@ import { WalletService } from './wallet/wallet.service';
     PromptBuilderService,
     OllamaAiProvider,
     GeminiAiProvider,
+    OpenRouterAiProvider,
     AiRouterService,
     WalletService,
     ChatService,
