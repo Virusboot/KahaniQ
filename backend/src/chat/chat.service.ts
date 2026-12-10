@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { OllamaAiProvider } from '../ai/ollama-ai.provider';
 import { MemoryService } from '../memory/memory.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { StoryEngineService } from '../story-engine/story-engine.service';
 import { StoryStateService } from '../story-state/story-state.service';
 import { WalletService } from '../wallet/wallet.service';
 
@@ -13,6 +14,7 @@ export class ChatService {
     private readonly ai: OllamaAiProvider,
     private readonly memory: MemoryService,
     private readonly storyState: StoryStateService,
+    private readonly storyEngine: StoryEngineService,
   ) {}
 
   async sendMessage(params: {
@@ -206,7 +208,18 @@ export class ChatService {
         );
       }
 
-      return aiTurn;
+      const progression = await this.storyEngine.evaluateAndApplyProgression(
+        userId,
+        storyId,
+        conversation.id,
+        messageText,
+        0,
+      );
+
+      return {
+        ...aiTurn,
+        storyProgression: progression,
+      };
     } catch (error) {
       await this.wallet.refundCoins(
         userId,

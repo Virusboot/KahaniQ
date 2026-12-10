@@ -15,6 +15,11 @@ export interface AiChatContext {
     inventory: unknown;
     objectives: unknown;
   };
+  currentChapterTitle?: string;
+  currentSceneTitle?: string;
+  currentSceneDescription?: string;
+  activeObjectives?: Array<{ title: string; status: string }>;
+  recentEvents?: string[];
   recentMessages: Array<{ role: 'user' | 'assistant'; content: string }>;
   userMessage: string;
 }

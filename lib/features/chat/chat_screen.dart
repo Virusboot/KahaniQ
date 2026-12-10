@@ -255,6 +255,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Future<void> _showMemorySheet() async {
     List<dynamic> facts = const [];
     Map<String, dynamic> storyState = const {};
+    Map<String, dynamic> storyEngine = const {};
     try {
       final res = await ref
           .read(apiClientProvider)
@@ -267,11 +268,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           .get('/story-state/${widget.storyId}');
       if (stateRes is Map<String, dynamic>) storyState = stateRes;
     } catch (_) {}
+    try {
+      final engineRes = await ref
+          .read(apiClientProvider)
+          .get('/story-engine/${widget.storyId}');
+      if (engineRes is Map<String, dynamic>) storyEngine = engineRes;
+    } catch (_) {}
 
     if (!mounted) return;
     final inventory = (storyState['inventory'] as List?) ?? const [];
     final clues = (storyState['clues'] as List?) ?? const [];
-    final objectives = (storyState['objectives'] as List?) ?? const [];
+    final engineObjectives = (storyEngine['objectives'] as List?) ?? const [];
+    final objectives = engineObjectives.isNotEmpty
+        ? engineObjectives
+        : ((storyState['objectives'] as List?) ?? const []);
+    final currentChapter = storyEngine['currentChapter'] as Map<String, dynamic>?;
+    final currentScene = storyEngine['currentScene'] as Map<String, dynamic>?;
+    final ending = storyEngine['ending'] as Map<String, dynamic>?;
 
     showModalBottomSheet<void>(
       context: context,
@@ -283,6 +296,31 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Story Memory', style: KahaniQTypography.sectionHeading),
+              if (currentChapter != null || currentScene != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  [
+                    if (currentChapter != null) currentChapter['title'],
+                    if (currentScene != null) currentScene['title'],
+                  ].whereType<String>().join(' • '),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFFB58AF5),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              if (ending != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Ending Reached: ${ending['title'] ?? ''}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFFE6BC69),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               if (facts.isEmpty)
                 Text(
