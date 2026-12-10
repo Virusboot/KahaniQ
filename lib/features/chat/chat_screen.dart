@@ -252,7 +252,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
-  void _showMemorySheet() {
+  Future<void> _showMemorySheet() async {
+    List<dynamic> facts = const [];
+    try {
+      final res = await ref
+          .read(apiClientProvider)
+          .get('/memories/${widget.storyId}');
+      if (res is List) facts = res;
+    } catch (_) {}
+
+    if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -264,10 +273,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             children: [
               Text('Story Memory', style: KahaniQTypography.sectionHeading),
               const SizedBox(height: 8),
-              Text(
-                '${_character.name} remembers your key choices and emotional tone in ${_story.title}.',
-                style: KahaniQTypography.secondary,
-              ),
+              if (facts.isEmpty)
+                Text(
+                  '${_character.name} remembers your key choices and emotional tone in ${_story.title}.',
+                  style: KahaniQTypography.secondary,
+                )
+              else
+                ...facts.take(5).map(
+                      (f) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text(
+                          '• ${(f as Map<String, dynamic>)['fact'] ?? ''}',
+                          style: KahaniQTypography.secondary,
+                        ),
+                      ),
+                    ),
               const SizedBox(height: 16),
               ListTile(
                 contentPadding: EdgeInsets.zero,
