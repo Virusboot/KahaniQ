@@ -65,4 +65,28 @@ describe('StoryStateService', () => {
     const createArg = upsertMock.mock.calls[0][0].create;
     expect(createArg.inventory).toHaveLength(2);
   });
+
+  it('deduplicates clues by normalized title regardless of casing', async () => {
+    const upsertMock = jest.fn();
+    const prismaMock = {
+      storyState: {
+        findUnique: jest.fn().mockResolvedValue({
+          location: 'Library',
+          clues: [{ id: 'c1', title: 'Hidden Note', status: 'discovered' }],
+          inventory: [],
+          objectives: [],
+          events: [],
+        }),
+        upsert: upsertMock,
+      },
+    } as any;
+
+    const service = new StoryStateService(prismaMock);
+    await service.applyValidatedUpdates('u1', 's1', 'conv1', {
+      newClues: [{ id: 'c2', title: ' hidden note ' }],
+    });
+
+    const updateArg = upsertMock.mock.calls[0][0].update;
+    expect(updateArg.clues).toHaveLength(1);
+  });
 });

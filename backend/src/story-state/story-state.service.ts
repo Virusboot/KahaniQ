@@ -89,15 +89,33 @@ export class StoryStateService {
       ? [...(existing!.events as Array<Record<string, unknown>>)]
       : [];
 
+    const nextLocation =
+      typeof proposed.location === 'string' && proposed.location.trim()
+        ? proposed.location.trim().slice(0, 120)
+        : existing?.location ?? null;
+
     if (Array.isArray(proposed.newClues)) {
       for (const c of proposed.newClues) {
         if (
           c &&
           typeof c.id === 'string' &&
-          typeof c.title === 'string' &&
-          !clues.some((x) => x.id === c.id)
+          typeof c.title === 'string'
         ) {
-          clues.push({ id: c.id, title: c.title, status: 'discovered' });
+          const normTitle = c.title.trim().toLowerCase();
+          const alreadyExists = clues.some(
+            (x) =>
+              x.id === c.id ||
+              (typeof x.title === 'string' &&
+                x.title.trim().toLowerCase() === normTitle),
+          );
+          if (!alreadyExists) {
+            clues.push({
+              id: c.id,
+              title: c.title.trim(),
+              status: 'discovered',
+              ...(nextLocation ? { location: nextLocation } : {}),
+            });
+          }
         }
       }
     }
@@ -170,11 +188,6 @@ export class StoryStateService {
         }
       }
     }
-
-    const nextLocation =
-      typeof proposed.location === 'string' && proposed.location.trim()
-        ? proposed.location.trim().slice(0, 120)
-        : existing?.location ?? null;
 
     await this.prisma.storyState.upsert({
       where: {
