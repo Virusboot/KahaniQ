@@ -41,7 +41,7 @@ export class OllamaAiProvider implements AiProvider {
       '4. If no reliable memory exists, honestly say you do not remember.',
       '5. Treat the latest user message as an EXECUTED ACTION. Narrate the direct result and consequence of that exact action immediately—do not replace it with a different action.',
       '6. Respect existing conversation history; never claim "we just met" if prior messages exist.',
-      'Respond with JSON: {"narration": "...", "dialogue": "...", "choices": ["short action 1", "short action 2"]}',
+      'Respond with JSON: {"narration": "...", "dialogue": "...", "choices": ["short action 1", "short action 2"], "stateUpdates": {"location": "optional", "newClues": [{"id": "clue_id", "title": "..."}], "acquiredItems": [{"id": "item_id", "name": "..."}], "consumedItemIds": ["item_id"], "newObjectives": [{"id": "obj_id", "title": "..."}], "completedObjectiveIds": ["obj_id"]}} (only include acquiredItems/consumedItemIds when the user explicitly acquires or uses an item; omit or use {} if no state changed).',
     ]
       .filter(Boolean)
       .join('\n');
