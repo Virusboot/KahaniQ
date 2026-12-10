@@ -9,6 +9,7 @@ export interface AiChatContext {
   memoryFacts: string[];
   sceneSummary?: string;
   relationshipState?: { affinity: number; trust: number; mood: string };
+  emotionState?: { emotions: Record<string, number>; dominantEmotions: string[] };
   storyState?: {
     location: string | null;
     clues: unknown;

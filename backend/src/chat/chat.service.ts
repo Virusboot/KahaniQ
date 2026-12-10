@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AiRouterService } from '../ai/ai-router.service';
+import { EmotionEngineService } from '../emotion/emotion-engine.service';
 import { MemoryService } from '../memory/memory.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StoryEngineService } from '../story-engine/story-engine.service';
@@ -15,6 +16,7 @@ export class ChatService {
     private readonly memory: MemoryService,
     private readonly storyState: StoryStateService,
     private readonly storyEngine: StoryEngineService,
+    private readonly emotionEngine: EmotionEngineService,
   ) {}
 
   async sendMessage(params: {
@@ -84,6 +86,13 @@ export class ChatService {
 
       const currentStoryState = await this.storyState.getState(userId, storyId);
 
+      const emotionSnapshot = await this.emotionEngine.evaluateAndPersist(
+        userId,
+        storyId,
+        character.id,
+        messageText,
+      );
+
       const aiTurn = await this.ai.generateTurn({
         characterName: character.name,
         personality: character.personality,
@@ -97,6 +106,7 @@ export class ChatService {
           trust: relationship.trust,
           mood: relationship.mood,
         },
+        emotionState: emotionSnapshot,
         storyState: currentStoryState,
         recentMessages: recent.reverse().map((m) => ({
           role: m.isUser ? 'user' : 'assistant',

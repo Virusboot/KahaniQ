@@ -445,3 +445,35 @@ model AiUsageLog {
   @@index([userId, createdAt])
   @@index([createdAt])
 }
+
+model EmotionState {
+  id               String   @id @default(cuid())
+  userId           String
+  storyId          String
+  characterId      String
+  emotions         Json     @default("{}")
+  dominantEmotions String[] @default([])
+  lastTrigger      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([userId, storyId, characterId])
+  @@index([userId, storyId])
+}
+
+model CharacterRelationship {
+  id              String   @id @default(cuid())
+  storyId         String
+  fromCharacterId String
+  toCharacterId   String
+  trust           Int      @default(50)
+  respect         Int      @default(50)
+  rivalry         Int      @default(0)
+  friendship      Int      @default(50)
+  resentment      Int      @default(0)
+  notes           String   @default("")
+  updatedAt       DateTime @updatedAt
+
+  @@unique([storyId, fromCharacterId, toCharacterId])
+  @@index([storyId])
+}
