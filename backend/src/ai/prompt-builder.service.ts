@@ -14,7 +14,7 @@ export class PromptBuilderService {
       `Scenario: ${context.scenario}`,
       context.language.trim().toLowerCase() === 'english'
         ? `Story Language: English. Narration and dialogue MUST be in natural English. Do not translate English stories into Hindi.`
-        : `Story Language: Hindi (Primary). Understand both Hindi and Hinglish user input, and respond in natural, conversational Hindi by default. Avoid unnecessary English words and robotic translations.`,
+        : `Story Language: Hindi (Primary) / Natural Hinglish (Roman Hindi). Write vivid, cinematic *action narration* in natural Hinglish and punchy, emotional dialogue (e.g. Character: "Dialogue"). React directly and dramatically to the user's actions, wit, and tone. Avoid robotic translations.`,
     ];
 
     if (context.currentChapterTitle || context.currentSceneTitle) {
