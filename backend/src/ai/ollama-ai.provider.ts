@@ -12,16 +12,27 @@ export class OllamaAiProvider implements AiProvider {
   private readonly model = process.env.OLLAMA_MODEL ?? 'llama3.1';
 
   async generateTurn(context: AiChatContext): Promise<AiGeneratedTurn> {
+    const memoryBlock =
+      context.memoryFacts.length > 0
+        ? [
+            'VERIFIED USER FACTS (AUTHORITATIVE — NEVER CONTRADICT OR INVENT):',
+            ...context.memoryFacts.map((f) => `- ${f}`),
+          ].join('\n')
+        : 'VERIFIED USER FACTS: None recorded yet. Never invent or guess the user’s name or personal details.';
+
     const systemPrompt = [
-      `You are ${context.characterName} in an interactive story.`,
+      `You are ${context.characterName} in an interactive story. Your own name is ${context.characterName}, which is separate from the user's identity.`,
       `Personality: ${context.personality}`,
       `Speaking style: ${context.speakingStyle}`,
       `Scenario: ${context.scenario}`,
       `Language: ${context.language} (use natural ${context.language}).`,
       context.sceneSummary ? `Scene summary: ${context.sceneSummary}` : '',
-      context.memoryFacts.length > 0
-        ? `Remembered facts: ${context.memoryFacts.join('; ')}`
-        : '',
+      memoryBlock,
+      'MEMORY AUTHORITY RULES:',
+      '1. VERIFIED USER FACTS are authoritative and override any earlier fictional dialogue.',
+      '2. Never invent, guess, or substitute a fictional name for the user.',
+      '3. When the user asks about a remembered fact (such as their name), answer directly using VERIFIED USER FACTS.',
+      '4. If no reliable memory exists, honestly say you do not remember.',
       'Respond with JSON: {"narration": "...", "dialogue": "..."}',
     ]
       .filter(Boolean)
