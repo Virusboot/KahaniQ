@@ -19,8 +19,8 @@ export class OpenRouterAiProvider implements AiProvider {
 
   getCandidateModels(): string[] {
     return [
-      process.env.OPENROUTER_PRIMARY_MODEL ?? 'google/gemma-4-31b-it:free',
-      process.env.OPENROUTER_SECONDARY_MODEL ?? 'google/gemma-4-26b-a4b-it:free',
+      process.env.OPENROUTER_PRIMARY_MODEL ?? 'google/gemma-4-26b-a4b-it:free',
+      process.env.OPENROUTER_SECONDARY_MODEL ?? 'google/gemma-4-31b-it:free',
       process.env.OPENROUTER_FALLBACK_MODEL ?? 'meta/muse-ember-1.1:free',
     ].filter((m, idx, arr) => Boolean(m?.trim()) && arr.indexOf(m) === idx);
   }
@@ -79,7 +79,6 @@ export class OpenRouterAiProvider implements AiProvider {
         body: JSON.stringify({
           model,
           messages,
-          response_format: { type: 'json_object' },
           max_tokens: 350,
         }),
       });
