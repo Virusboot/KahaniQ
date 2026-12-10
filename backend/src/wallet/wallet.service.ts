@@ -23,9 +23,10 @@ export class WalletService {
       throw new BadRequestException('Debit amount must be positive');
     }
 
+    const scopedKey = `${userId}:${idempotencyKey}`;
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.transaction.findUnique({
-        where: { idempotencyKey },
+        where: { idempotencyKey: scopedKey },
       });
       if (existing) {
         const wallet = await tx.wallet.findUniqueOrThrow({ where: { userId } });
@@ -45,7 +46,7 @@ export class WalletService {
       await tx.transaction.create({
         data: {
           walletId: wallet.id,
-          idempotencyKey,
+          idempotencyKey: scopedKey,
           type: 'DEBIT_AI_CHAT',
           coinsDelta: -amount,
           description,

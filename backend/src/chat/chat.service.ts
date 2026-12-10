@@ -125,10 +125,17 @@ export class ChatService {
         const existingSummary = await this.prisma.memorySummary.findFirst({
           where: { userId, storyId, conversationId: conversation.id },
         });
+        const merged = existingSummary
+          ? [existingSummary.summary, aiTurn.narration]
+              .filter((s, i, arr) => s && arr.indexOf(s) === i)
+              .join(' ')
+              .slice(-800)
+          : aiTurn.narration.slice(0, 800);
+
         if (existingSummary) {
           await this.prisma.memorySummary.update({
             where: { id: existingSummary.id },
-            data: { summary: aiTurn.narration },
+            data: { summary: merged },
           });
         } else {
           await this.prisma.memorySummary.create({
@@ -136,11 +143,34 @@ export class ChatService {
               userId,
               storyId,
               conversationId: conversation.id,
-              summary: aiTurn.narration,
+              summary: merged,
             },
           });
         }
       }
+
+      // Controlled bounded relationship update
+      const lowerMsg = messageText.toLowerCase();
+      const isNegative = /\b(hate|stupid|leave|lie|angry|shut up)\b/.test(lowerMsg);
+      const isPositive = /\b(thank|help|please|trust|friend|promise|sorry)\b/.test(lowerMsg);
+      const affinityDelta = isNegative ? -3 : isPositive ? 3 : 1;
+      const trustDelta = isNegative ? -2 : isPositive ? 2 : 0;
+      const nextAffinity = Math.max(0, Math.min(100, relationship.affinity + affinityDelta));
+      const nextTrust = Math.max(0, Math.min(100, relationship.trust + trustDelta));
+      const nextMood = isNegative
+        ? 'guarded'
+        : nextAffinity >= 25
+            ? 'warm'
+            : 'curious';
+
+      await this.prisma.relationshipState.update({
+        where: { id: relationship.id },
+        data: {
+          affinity: nextAffinity,
+          trust: nextTrust,
+          mood: nextMood,
+        },
+      });
 
       return aiTurn;
     } catch (error) {

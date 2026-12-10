@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/kahaniq_colors.dart';
 import '../../core/theme/kahaniq_spacing.dart';
@@ -7,17 +8,18 @@ import '../../core/widgets/kahaniq_image.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../data/mock_catalog.dart';
 import '../../data/models/story_models.dart';
+import '../../data/repositories/story_repository.dart';
 
-class ChatScreen extends StatefulWidget {
+class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key, required this.storyId});
 
   final String storyId;
 
   @override
-  State<ChatScreen> createState() => _ChatScreenState();
+  ConsumerState<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends ConsumerState<ChatScreen> {
   final TextEditingController _inputController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
@@ -69,7 +71,7 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  void _sendMessage([String? preset]) {
+  Future<void> _sendMessage([String? preset]) async {
     final text = (preset ?? _inputController.text).trim();
     if (text.isEmpty || _isTyping) return;
 
@@ -79,6 +81,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     _inputController.clear();
+    final idempotencyKey = 'msg_${DateTime.now().millisecondsSinceEpoch}';
     setState(() {
       _freeMessagesRemaining--;
       _messages.add(
@@ -94,7 +97,12 @@ class _ChatScreenState extends State<ChatScreen> {
 
     _scrollToBottom();
 
-    Future.delayed(const Duration(milliseconds: 950), () {
+    try {
+      final res = await ref.read(apiClientProvider).post(
+        '/chat/${widget.storyId}',
+        {'message': text, 'idempotencyKey': idempotencyKey},
+      ) as Map<String, dynamic>;
+
       if (!mounted) return;
       setState(() {
         _isTyping = false;
@@ -102,16 +110,22 @@ class _ChatScreenState extends State<ChatScreen> {
           ChatMessage(
             id: 'a_${DateTime.now().millisecondsSinceEpoch}',
             isUser: false,
-            narration:
-                '${_character.name} pauses for a beat, watching your expression in the warm, quiet light.',
-            dialogue:
-                '"I didn’t expect you to say that. Tell me what you’re really thinking."',
+            narration: res['narration'] as String?,
+            dialogue: res['dialogue'] as String?,
             timestamp: 'Now',
           ),
         );
       });
       _scrollToBottom();
-    });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isTyping = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not reach story server. Please try again.'),
+        ),
+      );
+    }
   }
 
   void _scrollToBottom() {
