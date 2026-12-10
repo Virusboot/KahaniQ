@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/kahaniq_colors.dart';
 import '../../core/theme/kahaniq_spacing.dart';
 import '../../core/theme/kahaniq_typography.dart';
+import '../../core/widgets/kahaniq_image.dart';
 import '../../core/widgets/state_views.dart';
 import '../../core/widgets/story_poster_card.dart';
+import '../../data/repositories/discovery_repositories.dart';
 import '../../data/repositories/story_repository.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -18,6 +20,7 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
+  int _tabIndex = 0; // 0: Stories, 1: Characters, 2: Creators
   final List<String> _history = ['Ananya', 'Suryagarh', 'Hinglish', 'Thriller'];
 
   @override
@@ -133,6 +136,58 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
             SliverToBoxAdapter(
               child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: KahaniQSpacing.pageHorizontal,
+                ),
+                child: Row(
+                  children: [
+                    for (final entry in const [
+                      (0, 'Stories'),
+                      (1, 'Characters'),
+                      (2, 'Creators'),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: GestureDetector(
+                          onTap: () => setState(() => _tabIndex = entry.$1),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _tabIndex == entry.$1
+                                  ? KahaniQColors.textPrimary
+                                  : KahaniQColors.card,
+                              borderRadius: BorderRadius.circular(
+                                KahaniQSpacing.radiusPill,
+                              ),
+                              border: Border.all(
+                                color: _tabIndex == entry.$1
+                                    ? KahaniQColors.textPrimary
+                                    : KahaniQColors.border,
+                              ),
+                            ),
+                            child: Text(
+                              entry.$2,
+                              style: KahaniQTypography.metadata.copyWith(
+                                color: _tabIndex == entry.$1
+                                    ? KahaniQColors.background
+                                    : KahaniQColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SliverToBoxAdapter(child: SizedBox(height: 14)),
+
+            SliverToBoxAdapter(
+              child: Padding(
                 padding: const EdgeInsets.fromLTRB(
                   KahaniQSpacing.pageHorizontal,
                   0,
@@ -146,7 +201,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
             ),
 
-            if (resultsAsync.isLoading)
+            if (_tabIndex == 1)
+              _buildCharacterResults()
+            else if (_tabIndex == 2)
+              _buildCreatorResults()
+            else if (resultsAsync.isLoading)
               const SliverFillRemaining(
                 child: Center(child: CircularProgressIndicator()),
               )
@@ -207,6 +266,107 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildCharacterResults() {
+    final asyncChars = ref.watch(searchCharactersProvider(_query));
+    return asyncChars.when(
+      loading: () => const SliverFillRemaining(
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (_, __) => SliverFillRemaining(
+        child: KahaniQErrorState(
+          message: 'Could not load characters.',
+          onRetry: () => ref.invalidate(searchCharactersProvider(_query)),
+        ),
+      ),
+      data: (chars) {
+        if (chars.isEmpty) {
+          return const SliverFillRemaining(
+            child: KahaniQEmptyState(
+              icon: Icons.person_search_outlined,
+              title: 'No characters found',
+              message: 'Try another character name.',
+            ),
+          );
+        }
+        return SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final c = chars[index] as Map<String, dynamic>;
+              return ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: KahaniQSpacing.pageHorizontal,
+                  vertical: 4,
+                ),
+                leading: KahaniQImage(
+                  url: c['portraitUrl'] as String? ?? '',
+                  width: 48,
+                  height: 48,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                title: Text(c['name'] as String? ?? '',
+                    style: KahaniQTypography.cardTitle),
+                subtitle: Text(c['roleTag'] as String? ?? '',
+                    style: KahaniQTypography.metadata),
+                onTap: () => context.push('/character/${c['id']}'),
+              );
+            },
+            childCount: chars.length,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildCreatorResults() {
+    final asyncCreators = ref.watch(searchCreatorsProvider(_query));
+    return asyncCreators.when(
+      loading: () => const SliverFillRemaining(
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (_, __) => SliverFillRemaining(
+        child: KahaniQErrorState(
+          message: 'Could not load creators.',
+          onRetry: () => ref.invalidate(searchCreatorsProvider(_query)),
+        ),
+      ),
+      data: (creators) {
+        if (creators.isEmpty) {
+          return const SliverFillRemaining(
+            child: KahaniQEmptyState(
+              icon: Icons.people_outline_rounded,
+              title: 'No creators found',
+              message: 'Try another creator name or handle.',
+            ),
+          );
+        }
+        return SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final c = creators[index] as Map<String, dynamic>;
+              return ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: KahaniQSpacing.pageHorizontal,
+                  vertical: 4,
+                ),
+                leading: KahaniQImage(
+                  url: c['avatarUrl'] as String? ?? '',
+                  width: 48,
+                  height: 48,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                title: Text(c['name'] as String? ?? '',
+                    style: KahaniQTypography.cardTitle),
+                subtitle: Text(c['handle'] as String? ?? '',
+                    style: KahaniQTypography.metadata),
+              );
+            },
+            childCount: creators.length,
+          ),
+        );
+      },
     );
   }
 }
