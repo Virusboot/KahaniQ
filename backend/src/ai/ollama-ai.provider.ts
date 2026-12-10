@@ -39,7 +39,7 @@ export class OllamaAiProvider implements AiProvider {
       .join('\n');
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), 30000);
     let response: Response;
     try {
       response = await fetch(`${this.baseUrl}/api/chat`, {
@@ -71,14 +71,18 @@ export class OllamaAiProvider implements AiProvider {
       message?: { content?: string };
     };
     const raw = data.message?.content ?? '';
-    const parsed = JSON.parse(raw) as Partial<AiGeneratedTurn>;
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      throw new ServiceUnavailableException('Malformed AI response');
+    }
+    const parsed = JSON.parse(jsonMatch[0]) as Partial<AiGeneratedTurn>;
 
-    if (!parsed.narration || !parsed.dialogue) {
+    if (!parsed.dialogue) {
       throw new ServiceUnavailableException('Malformed AI response');
     }
 
     return {
-      narration: parsed.narration,
+      narration: parsed.narration ?? '',
       dialogue: parsed.dialogue,
     };
   }
