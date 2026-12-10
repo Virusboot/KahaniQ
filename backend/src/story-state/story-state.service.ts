@@ -107,10 +107,22 @@ export class StoryStateService {
         if (
           item &&
           typeof item.id === 'string' &&
-          typeof item.name === 'string' &&
-          !inventory.some((x) => x.id === item.id)
+          typeof item.name === 'string'
         ) {
-          inventory.push({ id: item.id, name: item.name, consumed: false });
+          const normName = item.name.trim().toLowerCase();
+          const alreadyExists = inventory.some(
+            (x) =>
+              x.id === item.id ||
+              (typeof x.name === 'string' &&
+                x.name.trim().toLowerCase() === normName),
+          );
+          if (!alreadyExists) {
+            inventory.push({
+              id: item.id,
+              name: item.name.trim(),
+              consumed: false,
+            });
+          }
         }
       }
     }
