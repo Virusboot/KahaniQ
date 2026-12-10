@@ -62,6 +62,11 @@ export class OllamaAiProvider implements AiProvider {
           model: this.model,
           stream: false,
           format: 'json',
+          keep_alive: '10m',
+          options: {
+            num_predict: 220,
+            num_ctx: 2048,
+          },
           messages: [
             { role: 'system', content: systemPrompt },
             ...context.recentMessages,
