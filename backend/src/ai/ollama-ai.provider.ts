@@ -64,7 +64,7 @@ export class OllamaAiProvider implements AiProvider {
           format: 'json',
           keep_alive: '10m',
           options: {
-            num_predict: 220,
+            num_predict: 300,
             num_ctx: 2048,
           },
           messages: [
