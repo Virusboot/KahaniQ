@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { OllamaAiProvider } from '../ai/ollama-ai.provider';
 import { MemoryService } from '../memory/memory.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { StoryStateService } from '../story-state/story-state.service';
 import { WalletService } from '../wallet/wallet.service';
 
 @Injectable()
@@ -11,6 +12,7 @@ export class ChatService {
     private readonly wallet: WalletService,
     private readonly ai: OllamaAiProvider,
     private readonly memory: MemoryService,
+    private readonly storyState: StoryStateService,
   ) {}
 
   async sendMessage(params: {
@@ -78,6 +80,8 @@ export class ChatService {
         },
       });
 
+      const currentStoryState = await this.storyState.getState(userId, storyId);
+
       const aiTurn = await this.ai.generateTurn({
         characterName: character.name,
         personality: character.personality,
@@ -91,6 +95,7 @@ export class ChatService {
           trust: relationship.trust,
           mood: relationship.mood,
         },
+        storyState: currentStoryState,
         recentMessages: recent.reverse().map((m) => ({
           role: m.isUser ? 'user' : 'assistant',
           content: [m.narration, m.dialogue].filter(Boolean).join('\n'),
@@ -171,6 +176,13 @@ export class ChatService {
           mood: nextMood,
         },
       });
+
+      await this.storyState.applyValidatedUpdates(
+        userId,
+        storyId,
+        conversation.id,
+        aiTurn.stateUpdates,
+      );
 
       return aiTurn;
     } catch (error) {

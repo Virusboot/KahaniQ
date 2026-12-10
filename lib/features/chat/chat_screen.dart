@@ -254,14 +254,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _showMemorySheet() async {
     List<dynamic> facts = const [];
+    Map<String, dynamic> storyState = const {};
     try {
       final res = await ref
           .read(apiClientProvider)
           .get('/memories/${widget.storyId}');
       if (res is List) facts = res;
     } catch (_) {}
+    try {
+      final stateRes = await ref
+          .read(apiClientProvider)
+          .get('/story-state/${widget.storyId}');
+      if (stateRes is Map<String, dynamic>) storyState = stateRes;
+    } catch (_) {}
 
     if (!mounted) return;
+    final inventory = (storyState['inventory'] as List?) ?? const [];
+    final clues = (storyState['clues'] as List?) ?? const [];
+    final objectives = (storyState['objectives'] as List?) ?? const [];
+
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -288,6 +299,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         ),
                       ),
                     ),
+              if (inventory.isNotEmpty ||
+                  clues.isNotEmpty ||
+                  objectives.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text('Story State', style: KahaniQTypography.cardTitle),
+                const SizedBox(height: 6),
+                if (inventory.isNotEmpty)
+                  Text(
+                    'Inventory: ${inventory.map((e) => (e as Map)['name']).join(', ')}',
+                    style: KahaniQTypography.metadata,
+                  ),
+                if (clues.isNotEmpty)
+                  Text(
+                    'Clues: ${clues.map((e) => (e as Map)['title']).join(', ')}',
+                    style: KahaniQTypography.metadata,
+                  ),
+                if (objectives.isNotEmpty)
+                  Text(
+                    'Objectives: ${objectives.map((e) => (e as Map)['title']).join(', ')}',
+                    style: KahaniQTypography.metadata,
+                  ),
+              ],
               const SizedBox(height: 16),
               ListTile(
                 contentPadding: EdgeInsets.zero,

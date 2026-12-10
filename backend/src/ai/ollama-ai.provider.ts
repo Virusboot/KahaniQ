@@ -30,6 +30,9 @@ export class OllamaAiProvider implements AiProvider {
       context.relationshipState
         ? `Relationship state: affinity=${context.relationshipState.affinity}, trust=${context.relationshipState.trust}, mood=${context.relationshipState.mood}`
         : '',
+      context.storyState
+        ? `STORY STATE: location=${context.storyState.location ?? 'unknown'}, inventory=${JSON.stringify(context.storyState.inventory)}, clues=${JSON.stringify(context.storyState.clues)}, objectives=${JSON.stringify(context.storyState.objectives)}`
+        : '',
       memoryBlock,
       'MEMORY & ACTION AUTHORITY RULES:',
       '1. VERIFIED USER FACTS are authoritative and override any earlier fictional dialogue.',
@@ -106,6 +109,10 @@ export class OllamaAiProvider implements AiProvider {
       choices: Array.isArray(parsed.choices)
         ? parsed.choices.slice(0, 3).map(String)
         : undefined,
+      stateUpdates:
+        parsed.stateUpdates && typeof parsed.stateUpdates === 'object'
+          ? parsed.stateUpdates
+          : undefined,
     };
   }
 }
