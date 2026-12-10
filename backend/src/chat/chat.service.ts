@@ -177,11 +177,26 @@ export class ChatService {
         },
       });
 
+      const deterministicUpdates = this.extractExplicitActionUpdates(
+        messageText,
+        currentStoryState.inventory as Array<{ id: string; name: string; consumed?: boolean }>,
+      );
+
       await this.storyState.applyValidatedUpdates(
         userId,
         storyId,
         conversation.id,
-        aiTurn.stateUpdates,
+        {
+          ...aiTurn.stateUpdates,
+          acquiredItems: [
+            ...(aiTurn.stateUpdates?.acquiredItems ?? []),
+            ...(deterministicUpdates.acquiredItems ?? []),
+          ],
+          consumedItemIds: [
+            ...(aiTurn.stateUpdates?.consumedItemIds ?? []),
+            ...(deterministicUpdates.consumedItemIds ?? []),
+          ],
+        },
       );
 
       return aiTurn;
@@ -194,5 +209,40 @@ export class ChatService {
       );
       throw error;
     }
+  }
+
+  private extractExplicitActionUpdates(
+    messageText: string,
+    inventory: Array<{ id: string; name: string; consumed?: boolean }>,
+  ) {
+    const acquiredItems: Array<{ id: string; name: string }> = [];
+    const consumedItemIds: string[] = [];
+
+    const takeMatch = messageText.match(
+      /\b(?:take|pick up|grab)\s+(?:the\s+)?([a-z][a-z\s]{2,30}?)(?:[.!?,]|$)/i,
+    );
+    if (takeMatch) {
+      const name = takeMatch[1].trim();
+      const id = name.toLowerCase().replace(/\s+/g, '_');
+      acquiredItems.push({ id, name });
+    }
+
+    const useMatch = messageText.match(
+      /\b(?:use|unlock .* with)\s+(?:the\s+)?([a-z][a-z\s]{2,30}?)(?:\s+to\b|[.!?,]|$)/i,
+    );
+    if (useMatch) {
+      const targetName = useMatch[1].trim().toLowerCase();
+      const match = inventory.find(
+        (item) =>
+          !item.consumed &&
+          (item.name.toLowerCase() === targetName ||
+            item.id === targetName.replace(/\s+/g, '_')),
+      );
+      if (match) {
+        consumedItemIds.push(match.id);
+      }
+    }
+
+    return { acquiredItems, consumedItemIds };
   }
 }
