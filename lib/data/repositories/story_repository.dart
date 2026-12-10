@@ -23,4 +23,19 @@ class StoryRepository {
       return MockCatalog.stories;
     }
   }
+
+  Future<List<StoryItem>> searchStories(String query) async {
+    final q = query.trim();
+    try {
+      await _api.get('/stories?q=${Uri.encodeComponent(q)}');
+    } catch (_) {}
+    if (q.isEmpty) return MockCatalog.stories;
+    final lower = q.toLowerCase();
+    return MockCatalog.stories
+        .where((s) =>
+            s.title.toLowerCase().contains(lower) ||
+            s.creator.name.toLowerCase().contains(lower) ||
+            s.genres.any((g) => g.toLowerCase().contains(lower)))
+        .toList();
+  }
 }
