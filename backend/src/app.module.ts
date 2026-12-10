@@ -9,6 +9,8 @@ import { JwtStrategy } from './auth/jwt.strategy';
 import { ChatController } from './chat/chat.controller';
 import { ChatService } from './chat/chat.service';
 import { HealthController } from './health/health.controller';
+import { MemoryController } from './memory/memory.controller';
+import { MemoryService } from './memory/memory.service';
 import { PrismaService } from './prisma/prisma.service';
 import { StoriesController } from './stories/stories.controller';
 import { WalletController } from './wallet/wallet.controller';
@@ -29,6 +31,7 @@ import { WalletService } from './wallet/wallet.service';
     StoriesController,
     ChatController,
     WalletController,
+    MemoryController,
   ],
   providers: [
     PrismaService,
@@ -37,6 +40,7 @@ import { WalletService } from './wallet/wallet.service';
     OllamaAiProvider,
     WalletService,
     ChatService,
+    MemoryService,
   ],
 })
 export class AppModule {}

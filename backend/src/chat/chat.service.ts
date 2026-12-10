@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OllamaAiProvider } from '../ai/ollama-ai.provider';
+import { MemoryService } from '../memory/memory.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { WalletService } from '../wallet/wallet.service';
 
@@ -9,6 +10,7 @@ export class ChatService {
     private readonly prisma: PrismaService,
     private readonly wallet: WalletService,
     private readonly ai: OllamaAiProvider,
+    private readonly memory: MemoryService,
   ) {}
 
   async sendMessage(params: {
@@ -87,6 +89,13 @@ export class ChatService {
           },
         ],
       });
+
+      await this.memory.extractAndStoreFacts(
+        userId,
+        storyId,
+        conversation.id,
+        messageText,
+      );
 
       return aiTurn;
     } catch (error) {
