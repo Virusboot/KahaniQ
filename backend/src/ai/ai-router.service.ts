@@ -65,21 +65,16 @@ export class AiRouterService implements AiProvider {
       let result: AiGeneratedTurn;
 
       if (mode === 'FREE') {
-        // FREE mode never calls a paid provider automatically.
-        if (this.openRouter?.isConfigured()) {
-          try {
-            providerName = 'openrouter';
-            modelName =
-              this.openRouter.getCandidateModels()[0] ?? 'openrouter-free';
-            result = await this.openRouter.generateTurn(context);
-          } catch {
-            providerName = 'ollama';
-            modelName = process.env.OLLAMA_MODEL ?? 'llama3.2:3b';
-            result = await this.ollama.generateTurn(context);
-          }
-        } else {
-          result = await this.ollama.generateTurn(context);
+        // FREE mode uses cloud OpenRouter only (never calls paid providers or local Ollama).
+        if (!this.openRouter?.isConfigured()) {
+          throw new ServiceUnavailableException(
+            'Free cloud AI provider is not configured',
+          );
         }
+        providerName = 'openrouter';
+        modelName =
+          this.openRouter.getCandidateModels()[0] ?? 'openrouter-free';
+        result = await this.openRouter.generateTurn(context);
       } else if (mode === 'PAID') {
         const spend = await this.getCurrentMonthSpendInr();
         if (spend >= this.getMonthlyBudgetInr()) {

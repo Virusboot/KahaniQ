@@ -64,7 +64,7 @@ export class MemoryService {
       }
     }
     const hiCityMatch = userMessage.match(
-      /\bmain\s+([A-Za-z]{2,30})\s+mein\s+reht[ae]\s+hoon\b/i,
+      /\bmain\s+([A-Za-z]{2,30})\s+mein\s+reht[aei]\s+(?:hoon|hain)\b/i,
     );
     if (hiCityMatch) {
       candidates.push({
