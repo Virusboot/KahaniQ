@@ -93,31 +93,44 @@ export class OpenRouterAiProvider implements AiProvider {
       }
 
       const data = (await response.json()) as {
+        error?: { message?: string; code?: number };
         choices?: Array<{
           finish_reason?: string;
-          message?: { content?: string };
-        }>;
+          message?: { content?: string | null } | null;
+        }> | null;
         usage?: {
           prompt_tokens?: number;
           completion_tokens?: number;
         };
       };
-      let raw = data.choices?.[0]?.message?.content?.trim() ?? '';
+      if (data?.error) {
+        console.warn(
+          `[OpenRouter] model=${model} providerError=${data.error.code ?? 'unknown'} durationMs=${Date.now() - start}`,
+        );
+        throw new ServiceUnavailableException('OpenRouter provider error');
+      }
+      const firstChoice = Array.isArray(data?.choices) ? data.choices[0] : null;
+      let raw = firstChoice?.message?.content?.trim() ?? '';
       if (!raw) {
         console.warn(
-          `[OpenRouter] model=${model} status=${response.status} emptyContent finish_reason=${data.choices?.[0]?.finish_reason ?? 'unknown'} usage=${JSON.stringify(data.usage ?? {})} durationMs=${Date.now() - start}`,
+          `[OpenRouter] model=${model} status=${response.status} emptyContent finish_reason=${firstChoice?.finish_reason ?? 'unknown'} usage=${JSON.stringify(data?.usage ?? {})} durationMs=${Date.now() - start}`,
         );
         throw new ServiceUnavailableException('Empty OpenRouter response');
       }
 
       raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
       const parsed = JSON.parse(raw) as Partial<AiGeneratedTurn>;
+      const narration = typeof parsed.narration === 'string' ? parsed.narration.trim() : '';
+      const dialogue = typeof parsed.dialogue === 'string' ? parsed.dialogue.trim() : '';
+      if (!narration && !dialogue) {
+        throw new ServiceUnavailableException('Empty narration and dialogue');
+      }
       console.log(
         `[OpenRouter] model=${model} status=${response.status} durationMs=${Date.now() - start}`,
       );
       return {
-        narration: typeof parsed.narration === 'string' ? parsed.narration : '',
-        dialogue: typeof parsed.dialogue === 'string' ? parsed.dialogue : '',
+        narration,
+        dialogue,
         choices: Array.isArray(parsed.choices)
           ? parsed.choices.filter((c): c is string => typeof c === 'string')
           : [],
