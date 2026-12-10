@@ -47,12 +47,14 @@ export class OllamaAiProvider implements AiProvider {
       .filter(Boolean)
       .join('\n');
 
+    const totalStart = Date.now();
     const timeoutMs = process.env.OLLAMA_TIMEOUT_MS
       ? Number(process.env.OLLAMA_TIMEOUT_MS)
       : 45000;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     let response: Response;
+    const fetchStart = Date.now();
     try {
       response = await fetch(`${this.baseUrl}/api/chat`, {
         method: 'POST',
@@ -74,6 +76,8 @@ export class OllamaAiProvider implements AiProvider {
           ],
         }),
       });
+      const fetchMs = Date.now() - fetchStart;
+      console.log(`[Ollama] fetchMs=${fetchMs} status=${response.status}`);
     } catch (err) {
       if ((err as Error).name === 'AbortError') {
         throw new ServiceUnavailableException('AI inference timed out');
