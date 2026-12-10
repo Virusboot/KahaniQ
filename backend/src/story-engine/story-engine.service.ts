@@ -412,14 +412,26 @@ export class StoryEngineService {
       },
     });
 
+    const consequence = (branch.consequenceJson ?? {}) as {
+      eventKey?: string;
+      eventTitle?: string;
+    };
     await this.recordEvent(
       userId,
       storyId,
       conversation.id,
-      `branch_${branch.id}`,
-      branch.choiceLabel,
+      consequence.eventKey ?? `branch_${branch.id}`,
+      consequence.eventTitle ?? branch.choiceLabel,
       `Selected branch to ${targetScene.title}`,
       targetScene.key,
+      0,
+    );
+
+    await this.evaluateAndApplyProgression(
+      userId,
+      storyId,
+      conversation.id,
+      branch.choiceLabel,
       0,
     );
 
