@@ -177,27 +177,34 @@ export class ChatService {
         },
       });
 
-      const deterministicUpdates = this.extractExplicitActionUpdates(
-        messageText,
-        currentStoryState.inventory as Array<{ id: string; name: string; consumed?: boolean }>,
-      );
+      const nonMutating = this.isNonMutatingIntent(messageText);
+      if (!nonMutating) {
+        const deterministicUpdates = this.extractExplicitActionUpdates(
+          messageText,
+          currentStoryState.inventory as Array<{
+            id: string;
+            name: string;
+            consumed?: boolean;
+          }>,
+        );
 
-      await this.storyState.applyValidatedUpdates(
-        userId,
-        storyId,
-        conversation.id,
-        {
-          ...aiTurn.stateUpdates,
-          acquiredItems: [
-            ...(aiTurn.stateUpdates?.acquiredItems ?? []),
-            ...(deterministicUpdates.acquiredItems ?? []),
-          ],
-          consumedItemIds: [
-            ...(aiTurn.stateUpdates?.consumedItemIds ?? []),
-            ...(deterministicUpdates.consumedItemIds ?? []),
-          ],
-        },
-      );
+        await this.storyState.applyValidatedUpdates(
+          userId,
+          storyId,
+          conversation.id,
+          {
+            ...aiTurn.stateUpdates,
+            acquiredItems: [
+              ...(aiTurn.stateUpdates?.acquiredItems ?? []),
+              ...(deterministicUpdates.acquiredItems ?? []),
+            ],
+            consumedItemIds: [
+              ...(aiTurn.stateUpdates?.consumedItemIds ?? []),
+              ...(deterministicUpdates.consumedItemIds ?? []),
+            ],
+          },
+        );
+      }
 
       return aiTurn;
     } catch (error) {
@@ -209,6 +216,16 @@ export class ChatService {
       );
       throw error;
     }
+  }
+
+  private isNonMutatingIntent(messageText: string): boolean {
+    const trimmed = messageText.trim();
+    return (
+      trimmed.endsWith('?') ||
+      /\b(what if|imagine|suppose|maybe|i wonder|don't|do not|didn't|did not|never)\b/i.test(
+        trimmed,
+      )
+    );
   }
 
   private extractExplicitActionUpdates(
