@@ -93,10 +93,20 @@ export class OpenRouterAiProvider implements AiProvider {
       }
 
       const data = (await response.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
+        choices?: Array<{
+          finish_reason?: string;
+          message?: { content?: string };
+        }>;
+        usage?: {
+          prompt_tokens?: number;
+          completion_tokens?: number;
+        };
       };
       let raw = data.choices?.[0]?.message?.content?.trim() ?? '';
       if (!raw) {
+        console.warn(
+          `[OpenRouter] model=${model} status=${response.status} emptyContent finish_reason=${data.choices?.[0]?.finish_reason ?? 'unknown'} usage=${JSON.stringify(data.usage ?? {})} durationMs=${Date.now() - start}`,
+        );
         throw new ServiceUnavailableException('Empty OpenRouter response');
       }
 
