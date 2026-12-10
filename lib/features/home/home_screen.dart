@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/kahaniq_colors.dart';
 import '../../core/theme/kahaniq_spacing.dart';
@@ -8,15 +9,16 @@ import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/story_poster_card.dart';
 import '../../data/mock_catalog.dart';
 import '../../data/models/story_models.dart';
+import '../../data/repositories/story_repository.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const List<String> _categories = [
     'For You',
     'Drama',
@@ -31,34 +33,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _selectedCategory = 'For You';
 
-  List<StoryItem> get _filteredStories {
+  List<StoryItem> _filterStories(List<StoryItem> all) {
     if (_selectedCategory == 'For You' || _selectedCategory == 'Top 50') {
-      return MockCatalog.stories;
+      return all;
     }
     if (_selectedCategory == 'New') {
-      return MockCatalog.stories.where((s) => s.isNew).toList();
+      return all.where((s) => s.isNew).toList();
     }
     if (_selectedCategory == 'By Creators') {
-      return MockCatalog.stories.reversed.toList();
+      return all.reversed.toList();
     }
-    final matches = MockCatalog.stories
+    final matches = all
         .where((s) => s.genres.any(
             (g) => g.toLowerCase() == _selectedCategory.toLowerCase()))
         .toList();
-    return matches.isEmpty ? MockCatalog.stories : matches;
+    return matches.isEmpty ? all : matches;
   }
 
   @override
   Widget build(BuildContext context) {
-    final featured = MockCatalog.stories.firstWhere((s) => s.isFeatured);
-    final trending = MockCatalog.stories.where((s) => s.isTrending).toList();
-    final newReleased = MockCatalog.stories.where((s) => s.isNew).toList();
-    final similarTo = MockCatalog.stories.reversed.toList();
-    final popularGames = MockCatalog.stories
+    final storiesAsync = ref.watch(storiesProvider);
+    final allStories = storiesAsync.valueOrNull ?? MockCatalog.stories;
+    final filtered = _filterStories(allStories);
+    final featured = allStories.firstWhere(
+      (s) => s.isFeatured,
+      orElse: () => allStories.first,
+    );
+    final trending = allStories.where((s) => s.isTrending).toList();
+    final newReleased = allStories.where((s) => s.isNew).toList();
+    final similarTo = allStories.reversed.toList();
+    final popularGames = allStories
         .where((s) => s.genres.contains('Fantasy') || s.genres.contains('Adventure'))
         .toList();
-    final topStories = MockCatalog.stories;
-    final exploreMore = MockCatalog.stories.where((s) => s.isIndian).toList();
+    final topStories = allStories;
+    final exploreMore = allStories.where((s) => s.isIndian).toList();
 
     return Scaffold(
       backgroundColor: KahaniQColors.background,
@@ -358,7 +366,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     : '$_selectedCategory Stories',
                 stories: _selectedCategory == 'For You'
                     ? (newReleased.isEmpty ? trending : newReleased)
-                    : _filteredStories,
+                    : filtered,
               ),
             ),
 

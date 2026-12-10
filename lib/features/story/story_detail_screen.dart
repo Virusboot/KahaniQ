@@ -541,7 +541,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                       style: KahaniQTypography.sectionHeading),
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: 250,
+                    height: 268,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: similar.length,

@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/kahaniq_colors.dart';
 import '../../core/theme/kahaniq_spacing.dart';
 import '../../core/theme/kahaniq_typography.dart';
 import '../../core/widgets/state_views.dart';
 import '../../core/widgets/story_poster_card.dart';
-import '../../data/mock_catalog.dart';
+import '../../data/repositories/story_repository.dart';
 
-class SearchScreen extends StatefulWidget {
+class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
   @override
-  State<SearchScreen> createState() => _SearchScreenState();
+  ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
 
-class _SearchScreenState extends State<SearchScreen> {
+class _SearchScreenState extends ConsumerState<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
   final List<String> _history = ['Ananya', 'Suryagarh', 'Hinglish', 'Thriller'];
@@ -27,13 +28,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final results = MockCatalog.stories.where((story) {
-      final q = _query.trim().toLowerCase();
-      return q.isEmpty ||
-          story.title.toLowerCase().contains(q) ||
-          story.creator.name.toLowerCase().contains(q) ||
-          story.genres.any((g) => g.toLowerCase().contains(q));
-    }).toList();
+    final resultsAsync = ref.watch(searchStoriesProvider(_query));
+    final results = resultsAsync.valueOrNull ?? const [];
 
     return Scaffold(
       backgroundColor: KahaniQColors.background,
