@@ -8,8 +8,8 @@ import '../../core/widgets/kahaniq_image.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/state_views.dart';
 import '../../core/widgets/story_poster_card.dart';
-import '../../data/mock_catalog.dart';
 import '../../data/models/story_models.dart';
+import '../../data/repositories/chat_wallet_repository.dart';
 import '../../data/repositories/story_repository.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -301,73 +301,94 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SliverToBoxAdapter(
               child: SizedBox(
                 height: 108,
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: KahaniQSpacing.pageHorizontal,
+                child: ref.watch(conversationsProvider).when(
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (_, __) => const Center(
+                    child: Text('Could not load recent chats'),
                   ),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: MockCatalog.initialThreads.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final thread = MockCatalog.initialThreads[index];
-                    return GestureDetector(
-                      onTap: () => context.push('/chat/${thread.storyId}'),
-                      child: Container(
-                        width: 268,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: KahaniQColors.card,
-                          borderRadius:
-                              BorderRadius.circular(KahaniQSpacing.radiusLg),
-                          border: Border.all(color: KahaniQColors.border),
-                        ),
-                        child: Row(
-                          children: [
-                            KahaniQImage(
-                              url: thread.characterAvatar,
-                              width: 58,
-                              height: 78,
-                              borderRadius: BorderRadius.circular(
-                                KahaniQSpacing.radiusSm,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    thread.storyTitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: KahaniQTypography.cardTitle
-                                        .copyWith(fontSize: 14.5),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    thread.characterName,
-                                    style: KahaniQTypography.metadata,
-                                  ),
-                                  const SizedBox(height: 10),
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(4),
-                                    child: LinearProgressIndicator(
-                                      value: thread.progress,
-                                      minHeight: 4,
-                                      backgroundColor: KahaniQColors.elevated,
-                                      valueColor:
-                                          const AlwaysStoppedAnimation<Color>(
-                                        KahaniQColors.brandAccent,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                  data: (threads) {
+                    if (threads.isEmpty) {
+                      return const Center(
+                        child: Text('Start a story to see your recent chats here'),
+                      );
+                    }
+                    return ListView.separated(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: KahaniQSpacing.pageHorizontal,
                       ),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: threads.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (context, index) {
+                        final thread = threads[index];
+                        final story = thread['story'] as Map<String, dynamic>?;
+                        final character =
+                            thread['character'] as Map<String, dynamic>?;
+                        final storyId = thread['storyId'] as String? ??
+                            story?['id'] as String? ??
+                            '';
+                        final storyTitle =
+                            story?['title'] as String? ?? 'Interactive Story';
+                        final characterName =
+                            character?['name'] as String? ?? 'Character';
+                        final avatarUrl = character?['avatarUrl'] as String? ??
+                            story?['posterUrl'] as String? ??
+                            '';
+                        final lastMessage =
+                            thread['lastMessage'] as String? ?? 'Tap to continue';
+                        return GestureDetector(
+                          onTap: storyId.isEmpty
+                              ? null
+                              : () => context.push('/chat/$storyId'),
+                          child: Container(
+                            width: 268,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: KahaniQColors.card,
+                              borderRadius: BorderRadius.circular(
+                                KahaniQSpacing.radiusLg,
+                              ),
+                              border: Border.all(color: KahaniQColors.border),
+                            ),
+                            child: Row(
+                              children: [
+                                KahaniQImage(
+                                  url: avatarUrl,
+                                  width: 58,
+                                  height: 78,
+                                  borderRadius: BorderRadius.circular(
+                                    KahaniQSpacing.radiusSm,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        storyTitle,
+                                        style: KahaniQTypography.cardTitle
+                                            .copyWith(fontSize: 14.5),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '$characterName • $lastMessage',
+                                        style: KahaniQTypography.metadata,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     );
                   },
                 ),

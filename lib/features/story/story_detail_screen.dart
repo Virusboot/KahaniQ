@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/kahaniq_colors.dart';
 import '../../core/theme/kahaniq_spacing.dart';
@@ -9,24 +10,34 @@ import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/story_poster_card.dart';
 import '../../data/mock_catalog.dart';
 import '../../data/models/story_models.dart';
+import '../../data/repositories/story_repository.dart';
 
-class StoryDetailScreen extends StatefulWidget {
+class StoryDetailScreen extends ConsumerStatefulWidget {
   const StoryDetailScreen({super.key, required this.storyId});
 
   final String storyId;
 
   @override
-  State<StoryDetailScreen> createState() => _StoryDetailScreenState();
+  ConsumerState<StoryDetailScreen> createState() => _StoryDetailScreenState();
 }
 
-class _StoryDetailScreenState extends State<StoryDetailScreen> {
+class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
   late List<StoryComment> _comments;
   final TextEditingController _commentController = TextEditingController();
 
-  StoryItem get _story => MockCatalog.stories.firstWhere(
+  StoryItem get _story {
+    final stories = ref.watch(storiesProvider).valueOrNull;
+    if (stories != null && stories.isNotEmpty) {
+      return stories.firstWhere(
         (s) => s.id == widget.storyId,
-        orElse: () => MockCatalog.stories.first,
+        orElse: () => stories.first,
       );
+    }
+    return MockCatalog.stories.firstWhere(
+      (s) => s.id == widget.storyId,
+      orElse: () => MockCatalog.stories.first,
+    );
+  }
 
   @override
   void initState() {
