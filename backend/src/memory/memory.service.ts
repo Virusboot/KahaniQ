@@ -7,7 +7,7 @@ export class MemoryService {
 
   async listForStory(userId: string, storyId: string) {
     return this.prisma.memoryFact.findMany({
-      where: { userId, storyId },
+      where: { userId, storyId, isSuperseded: false },
       orderBy: [{ importance: 'desc' }, { createdAt: 'desc' }],
       take: 25,
     });
