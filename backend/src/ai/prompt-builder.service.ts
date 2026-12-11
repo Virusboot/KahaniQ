@@ -52,10 +52,6 @@ export class PromptBuilderService {
         `Character-to-Character Dynamics:\n- ${context.characterRelationships.join('\n- ')}`,
       );
     }
-      sections.push(
-        `Current Emotional State (0-100): dominant=${context.emotionState.dominantEmotions.join(', ')}, intensities=${JSON.stringify(context.emotionState.emotions)}. Express these emotions naturally through tone and behaviour.`,
-      );
-    }
 
     if (context.memoryFacts.length > 0) {
       sections.push(
