@@ -8,7 +8,7 @@
 | **Search & Discovery** (`search_screen.dart`) | COMPLETE | Connected to `GET /stories`, `GET /characters`, `GET /creators` |
 | **Chats List** (`chats_list_screen.dart`) | COMPLETE | Connected to `conversationsProvider` (`GET /conversations`) |
 | **Story Detail** (`story_detail_screen.dart`) | PARTIALLY COMPLETE | Converted to `ConsumerStatefulWidget`; looks up stories from `storiesProvider` (`GET /stories`), keeping `MockCatalog` only as offline/dev fallback |
-| **Character Detail** (`character_detail_screen.dart`) | MOCK DATA ONLY | Still reads `MockCatalog.characters`, `MockCatalog.creators`, `MockCatalog.stories` |
+| **Character Detail** (`character_detail_screen.dart`) | PARTIALLY COMPLETE | Converted to `ConsumerWidget`; resolves character & story ID from `searchCharactersProvider('')` (`GET /characters`) and `storiesProvider` (`GET /stories`), keeping `MockCatalog` only as offline fallback |
 | **AI Roleplay Chat** (`chat_screen.dart`) | PARTIALLY COMPLETE | Wired `_story` to `storiesProvider` (`GET /stories`); backend `POST /chat/:storyId` & `GET /conversations/:storyId/messages` verified |
 | **Store & Wallet** (`store_screen.dart`) | COMPLETE (Wallet) | Coin balance and transaction history wired to `walletBalanceProvider` (`GET /wallet/balance`) & `walletTransactionsProvider` (`GET /wallet/transactions`); `coinPackages` remain placeholder UI without real-money payment |
 | **Creator Studio / Profile / Settings** | PARTIALLY COMPLETE | Core navigation and UI present; full backend wiring pending |
@@ -18,6 +18,7 @@
 - `lib/features/story/story_detail_screen.dart` (wired to `storiesProvider`)
 - `lib/features/store/store_screen.dart` (wired coin balance and transaction history to `walletBalanceProvider` & `walletTransactionsProvider`)
 - `lib/features/chat/chat_screen.dart` (wired `_story` to `storiesProvider`)
+- `lib/features/character/character_detail_screen.dart` (wired to `searchCharactersProvider` & `storiesProvider`)
 - `PHASE_11_CORE_PRODUCT_COMPLETION_REPORT.md` (created/updated)
 
 ## 3. Test Results

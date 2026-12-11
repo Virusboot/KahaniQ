@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/kahaniq_colors.dart';
 import '../../core/theme/kahaniq_spacing.dart';
@@ -6,25 +7,40 @@ import '../../core/theme/kahaniq_typography.dart';
 import '../../core/widgets/kahaniq_image.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../data/mock_catalog.dart';
+import '../../data/repositories/discovery_repositories.dart';
+import '../../data/repositories/story_repository.dart';
 
-class CharacterDetailScreen extends StatelessWidget {
+class CharacterDetailScreen extends ConsumerWidget {
   const CharacterDetailScreen({super.key, required this.characterId});
 
   final String characterId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final apiCharacters =
+        ref.watch(searchCharactersProvider('')).valueOrNull ?? const [];
+    final apiStories = ref.watch(storiesProvider).valueOrNull ?? const [];
+    final matchedApiChar = apiCharacters
+        .whereType<Map<String, dynamic>>()
+        .cast<Map<String, dynamic>?>()
+        .firstWhere((c) => c?['id'] == characterId, orElse: () => null);
+
     final character = MockCatalog.characters.firstWhere(
       (c) => c.id == characterId,
       orElse: () => MockCatalog.characters.first,
     );
+    final displayName =
+        matchedApiChar?['name'] as String? ?? character.name;
     final creator = MockCatalog.creators.firstWhere(
       (c) => c.id == character.creatorId,
       orElse: () => MockCatalog.creators.first,
     );
-    final targetStoryId = character.relatedStoryIds.isNotEmpty
-        ? character.relatedStoryIds.first
-        : MockCatalog.stories.first.id;
+    final targetStoryId = (matchedApiChar?['storyId'] as String?) ??
+        (character.relatedStoryIds.isNotEmpty
+            ? character.relatedStoryIds.first
+            : (apiStories.isNotEmpty
+                ? apiStories.first.id
+                : MockCatalog.stories.first.id));
 
     return Scaffold(
       backgroundColor: KahaniQColors.background,
@@ -42,7 +58,7 @@ class CharacterDetailScreen extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: KahaniQPrimaryButton(
-            label: 'Start Chat with ${character.name.split(' ').first}',
+            label: 'Start Chat with ${displayName.split(' ').first}',
             icon: Icons.chat_bubble_outline_rounded,
             onPressed: () => context.push('/chat/$targetStoryId'),
           ),
