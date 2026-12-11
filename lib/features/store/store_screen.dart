@@ -1,30 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme/kahaniq_colors.dart';
 import '../../core/theme/kahaniq_spacing.dart';
 import '../../core/theme/kahaniq_typography.dart';
 import '../../data/mock_catalog.dart';
+import '../../data/repositories/chat_wallet_repository.dart';
 
-class StoreScreen extends StatefulWidget {
+class StoreScreen extends ConsumerStatefulWidget {
   const StoreScreen({super.key});
 
   @override
-  State<StoreScreen> createState() => _StoreScreenState();
+  ConsumerState<StoreScreen> createState() => _StoreScreenState();
 }
 
-class _StoreScreenState extends State<StoreScreen> {
-  final int _coinBalance = 120;
+class _StoreScreenState extends ConsumerState<StoreScreen> {
   bool _refreshing = false;
 
   Future<void> _refreshBalance() async {
     setState(() => _refreshing = true);
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    ref.invalidate(walletBalanceProvider);
+    ref.invalidate(walletTransactionsProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
     if (mounted) setState(() => _refreshing = false);
   }
 
   @override
   Widget build(BuildContext context) {
     final inrFormat = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+    final coinBalance = ref.watch(walletBalanceProvider).valueOrNull ?? 0;
 
     return Scaffold(
       backgroundColor: KahaniQColors.background,
@@ -83,7 +87,7 @@ class _StoreScreenState extends State<StoreScreen> {
                             style: KahaniQTypography.metadata),
                         const SizedBox(height: 4),
                         Text(
-                          '$_coinBalance Coins',
+                          '$coinBalance Coins',
                           style: KahaniQTypography.screenHeading,
                         ),
                       ],
@@ -179,44 +183,58 @@ class _StoreScreenState extends State<StoreScreen> {
             Text('Transaction History',
                 style: KahaniQTypography.sectionHeading),
             const SizedBox(height: 12),
-            ...MockCatalog.transactions.map(
-              (tx) => Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: KahaniQColors.card,
-                  borderRadius: BorderRadius.circular(KahaniQSpacing.radiusMd),
-                  border: Border.all(color: KahaniQColors.border),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+            ref.watch(walletTransactionsProvider).when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, __) => const Text('Could not load transactions.'),
+              data: (txs) {
+                if (txs.isEmpty) {
+                  return const Text('No transactions yet.');
+                }
+                return Column(
+                  children: txs.map((tx) {
+                    final title = tx['description'] as String? ??
+                        tx['type'] as String? ??
+                        'Transaction';
+                    final delta = (tx['coinsDelta'] as num?)?.toInt() ?? 0;
+                    final createdAt = tx['createdAt'] as String? ?? '';
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: KahaniQColors.card,
+                        borderRadius:
+                            BorderRadius.circular(KahaniQSpacing.radiusMd),
+                        border: Border.all(color: KahaniQColors.border),
+                      ),
+                      child: Row(
                         children: [
-                          Text(tx.title, style: KahaniQTypography.cardTitle),
-                          const SizedBox(height: 2),
-                          Text(tx.subtitle, style: KahaniQTypography.metadata),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(title, style: KahaniQTypography.cardTitle),
+                                if (createdAt.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(createdAt,
+                                      style: KahaniQTypography.metadata),
+                                ],
+                              ],
+                            ),
+                          ),
+                          Text(
+                            delta >= 0 ? '+$delta' : '$delta',
+                            style: KahaniQTypography.cardTitle.copyWith(
+                              color: delta >= 0
+                                  ? KahaniQColors.brandAccent
+                                  : KahaniQColors.textSecondary,
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '${tx.coinsDelta > 0 ? '+' : ''}${tx.coinsDelta}',
-                          style: KahaniQTypography.cardTitle.copyWith(
-                            color: tx.coinsDelta > 0
-                                ? KahaniQColors.success
-                                : KahaniQColors.textPrimary,
-                          ),
-                        ),
-                        Text(tx.date, style: KahaniQTypography.metadata),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+                    );
+                  }).toList(),
+                );
+              },
             ),
             const SizedBox(height: 28),
           ],

@@ -28,10 +28,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _showScrollToBottom = false;
   int _freeMessagesRemaining = 4;
 
-  StoryItem get _story => MockCatalog.stories.firstWhere(
+  StoryItem get _story {
+    final stories = ref.watch(storiesProvider).valueOrNull;
+    if (stories != null && stories.isNotEmpty) {
+      return stories.firstWhere(
         (s) => s.id == widget.storyId,
-        orElse: () => MockCatalog.stories.first,
+        orElse: () => stories.first,
       );
+    }
+    return MockCatalog.stories.firstWhere(
+      (s) => s.id == widget.storyId,
+      orElse: () => MockCatalog.stories.first,
+    );
+  }
 
   StoryCharacter get _character => MockCatalog.characters.firstWhere(
         (c) => c.id == _story.leadCharacterId,
