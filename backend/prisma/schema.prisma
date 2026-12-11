@@ -219,7 +219,12 @@ model MemoryFact {
   conversationId String
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   fact           String
-  importance     Int          @default(1)
+  category       String       @default("SEMANTIC")
+  importance     Int          @default(50)
+  confidence     Int          @default(100)
+  characterId    String?
+  emotionTag     String?
+  isSuperseded   Boolean      @default(false)
   createdAt      DateTime     @default(now())
 
   @@index([userId, storyId])
