@@ -34,13 +34,16 @@ export class WalletService {
       }
 
       const wallet = await tx.wallet.findUniqueOrThrow({ where: { userId } });
-      if (wallet.coinBalance < amount) {
+      const debitResult = await tx.wallet.updateMany({
+        where: { id: wallet.id, coinBalance: { gte: amount } },
+        data: { coinBalance: { decrement: amount } },
+      });
+      if (debitResult.count === 0) {
         throw new BadRequestException('Insufficient coin balance');
       }
 
-      const updated = await tx.wallet.update({
+      const updated = await tx.wallet.findUniqueOrThrow({
         where: { id: wallet.id },
-        data: { coinBalance: { decrement: amount } },
       });
 
       await tx.transaction.create({

@@ -15,7 +15,10 @@ describe('WalletService', () => {
       $transaction: async (fn: any) =>
         fn({
           transaction: { findUnique: async () => null },
-          wallet: { findUniqueOrThrow: async () => ({ id: 'w1', coinBalance: 0 }) },
+          wallet: {
+            findUniqueOrThrow: async () => ({ id: 'w1', coinBalance: 0 }),
+            updateMany: async () => ({ count: 0 }),
+          },
         }),
     } as any;
     const service = new WalletService(prismaMock);
