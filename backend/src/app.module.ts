@@ -17,6 +17,7 @@ import { JwtStrategy } from './auth/jwt.strategy';
 import { ChatController } from './chat/chat.controller';
 import { ChatService } from './chat/chat.service';
 import { EmotionEngineService } from './emotion/emotion-engine.service';
+import { MultiCharacterService } from './multi-character/multi-character.service';
 import { HealthController } from './health/health.controller';
 import { MemoryController } from './memory/memory.controller';
 import { MemoryService } from './memory/memory.service';
@@ -76,6 +77,7 @@ import { WalletService } from './wallet/wallet.service';
     AiRouterService,
     WalletService,
     EmotionEngineService,
+    MultiCharacterService,
     ChatService,
     MemoryService,
     StoryStateService,

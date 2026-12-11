@@ -10,6 +10,8 @@ export interface AiChatContext {
   sceneSummary?: string;
   relationshipState?: { affinity: number; trust: number; mood: string };
   emotionState?: { emotions: Record<string, number>; dominantEmotions: string[] };
+  presentCharacters?: string[];
+  characterRelationships?: string[];
   storyState?: {
     location: string | null;
     clues: unknown;

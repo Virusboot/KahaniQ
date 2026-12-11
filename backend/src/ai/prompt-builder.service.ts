@@ -41,6 +41,22 @@ export class PromptBuilderService {
       );
     }
 
+    if (context.presentCharacters?.length) {
+      sections.push(
+        `Characters Present in Scene: ${context.presentCharacters.join(', ')}. Only present characters can witness or react to this conversation.`,
+      );
+    }
+
+    if (context.characterRelationships?.length) {
+      sections.push(
+        `Character-to-Character Dynamics:\n- ${context.characterRelationships.join('\n- ')}`,
+      );
+    }
+      sections.push(
+        `Current Emotional State (0-100): dominant=${context.emotionState.dominantEmotions.join(', ')}, intensities=${JSON.stringify(context.emotionState.emotions)}. Express these emotions naturally through tone and behaviour.`,
+      );
+    }
+
     if (context.memoryFacts.length > 0) {
       sections.push(
         `Authoritative User Memories (never contradict or invent):\n- ${context.memoryFacts.slice(0, 8).join('\n- ')}`,
