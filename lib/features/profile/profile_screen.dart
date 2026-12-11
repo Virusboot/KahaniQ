@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/kahaniq_colors.dart';
 import '../../core/theme/kahaniq_spacing.dart';
 import '../../core/theme/kahaniq_typography.dart';
+import '../../data/repositories/chat_wallet_repository.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   void _showInfoSheet(BuildContext context, String title, String body) {
@@ -29,10 +31,12 @@ class ProfileScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider).valueOrNull;
+    final username = user?['username'] as String? ?? 'Profile';
     return Scaffold(
       backgroundColor: KahaniQColors.background,
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(username)),
       body: ListView(
         padding: const EdgeInsets.symmetric(
           horizontal: KahaniQSpacing.pageHorizontal,

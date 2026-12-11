@@ -19,6 +19,10 @@ final walletTransactionsProvider =
   return ref.watch(chatWalletRepositoryProvider).fetchTransactions();
 });
 
+final currentUserProvider = FutureProvider<Map<String, dynamic>?>((ref) {
+  return ref.watch(chatWalletRepositoryProvider).fetchCurrentUser();
+});
+
 class ChatWalletRepository {
   ChatWalletRepository(this._api);
 
@@ -46,5 +50,14 @@ class ChatWalletRepository {
       return data.whereType<Map<String, dynamic>>().toList();
     }
     return const [];
+  }
+
+  Future<Map<String, dynamic>?> fetchCurrentUser() async {
+    try {
+      final data = await _api.get('/auth/me');
+      return data is Map<String, dynamic> ? data : null;
+    } catch (_) {
+      return null;
+    }
   }
 }
