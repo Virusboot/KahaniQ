@@ -8,6 +8,7 @@ describe('MemoryService', () => {
       memoryFact: {
         findFirst: jest.fn().mockResolvedValue({ id: 'm1', fact: "User's name is Harsh" }),
         create: createMock,
+        updateMany: jest.fn().mockResolvedValue({ count: 0 }),
       },
     } as any;
 
