@@ -26,7 +26,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
   final TextEditingController _commentController = TextEditingController();
 
   StoryItem get _story {
-    final stories = ref.watch(storiesProvider).valueOrNull;
+    final stories = ref.read(storiesProvider).valueOrNull;
     if (stories != null && stories.isNotEmpty) {
       return stories.firstWhere(
         (s) => s.id == widget.storyId,

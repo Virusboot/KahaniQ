@@ -30,7 +30,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   int _freeMessagesRemaining = 4;
 
   StoryItem get _story {
-    final stories = ref.watch(storiesProvider).valueOrNull;
+    final stories = ref.read(storiesProvider).valueOrNull;
     if (stories != null && stories.isNotEmpty) {
       return stories.firstWhere(
         (s) => s.id == widget.storyId,
