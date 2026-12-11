@@ -8,6 +8,7 @@ import '../../core/widgets/kahaniq_image.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../data/mock_catalog.dart';
 import '../../data/models/story_models.dart';
+import '../../data/repositories/chat_wallet_repository.dart';
 import '../../data/repositories/story_repository.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -60,6 +61,32 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         timestamp: 'Now',
       ),
     ];
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    try {
+      final data = await ref
+          .read(apiClientProvider)
+          .get('/conversations/${widget.storyId}/messages');
+      if (!mounted || data is! List || data.isEmpty) return;
+      final loaded = data.whereType<Map<String, dynamic>>().map((m) {
+        final role = m['role'] as String? ?? 'assistant';
+        return ChatMessage(
+          id: m['id'] as String? ?? '${DateTime.now().millisecondsSinceEpoch}',
+          isUser: role == 'user',
+          narration: m['narration'] as String? ?? '',
+          dialogue: m['content'] as String? ?? m['dialogue'] as String? ?? '',
+          timestamp: m['createdAt'] as String? ?? '',
+        );
+      }).toList();
+      if (loaded.isNotEmpty) {
+        setState(() => _messages = loaded);
+        _scrollToBottom();
+      }
+    } catch (_) {
+      // Keep opening message if no existing conversation or offline.
+    }
   }
 
   void _onScroll() {
@@ -113,6 +140,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ) as Map<String, dynamic>;
 
       if (!mounted) return;
+      ref.invalidate(walletBalanceProvider);
+      ref.invalidate(walletTransactionsProvider);
+      ref.invalidate(conversationsProvider);
       setState(() {
         _isTyping = false;
         _messages.add(
@@ -243,6 +273,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
     Future.delayed(const Duration(milliseconds: 800), () {
       if (!mounted) return;
+      ref.invalidate(walletBalanceProvider);
+      ref.invalidate(walletTransactionsProvider);
+      ref.invalidate(conversationsProvider);
       setState(() {
         _isTyping = false;
         _messages.add(
