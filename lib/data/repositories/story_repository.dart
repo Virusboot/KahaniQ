@@ -39,6 +39,56 @@ class StoryRepository {
     return const [];
   }
 
+  Future<Map<String, dynamic>> createStory({
+    required String title,
+    String? shortDescription,
+    String? premise,
+    String? language,
+    List<String>? genres,
+  }) async {
+    final data = await _api.post('/stories', {
+      'title': title,
+      if (shortDescription != null) 'shortDescription': shortDescription,
+      if (premise != null) 'premise': premise,
+      if (language != null) 'language': language,
+      if (genres != null) 'genres': genres,
+    });
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> createCharacter({
+    required String storyId,
+    required String name,
+    String? personality,
+    String? background,
+  }) async {
+    final data = await _api.post('/characters', {
+      'storyId': storyId,
+      'name': name,
+      if (personality != null) 'personality': personality,
+      if (background != null) 'background': background,
+    });
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
+  Future<List<Map<String, dynamic>>> fetchComments(String storyId) async {
+    final data = await _api.get('/stories/$storyId/comments');
+    if (data is List) {
+      return data.whereType<Map<String, dynamic>>().toList();
+    }
+    return const [];
+  }
+
+  Future<Map<String, dynamic>> createComment(String storyId, String text) async {
+    final data = await _api.post('/stories/$storyId/comments', {'text': text});
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> rateStory(String storyId, int score) async {
+    final data = await _api.post('/stories/$storyId/ratings', {'score': score});
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
   StoryItem _fromJson(Map<String, dynamic> json) {
     final creatorJson = json['creator'] as Map<String, dynamic>?;
     return StoryItem(
