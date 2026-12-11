@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { AiRouterService } from '../ai/ai-router.service';
 import { EmotionEngineService } from '../emotion/emotion-engine.service';
 import { MemoryService } from '../memory/memory.service';
@@ -33,6 +33,9 @@ export class ChatService {
       include: { characters: true },
     });
     const character = story.characters[0];
+    if (!character) {
+      throw new BadRequestException('Story has no characters configured');
+    }
 
     const conversation = await this.prisma.conversation.upsert({
       where: { userId_storyId: { userId, storyId } },
