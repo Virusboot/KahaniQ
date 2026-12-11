@@ -25,6 +25,7 @@ import { PrismaService } from './prisma/prisma.service';
 import { StoryStateController } from './story-state/story-state.controller';
 import { StoryStateService } from './story-state/story-state.service';
 import { ObjectiveProgressionService } from './story-engine/objective-progression.service';
+import { StoryContinuityService } from './story-engine/story-continuity.service';
 import { StoryEngineController } from './story-engine/story-engine.controller';
 import { StoryEngineService } from './story-engine/story-engine.service';
 import { CharactersController } from './stories/characters.controller';
@@ -82,6 +83,7 @@ import { WalletService } from './wallet/wallet.service';
     MemoryService,
     StoryStateService,
     ObjectiveProgressionService,
+    StoryContinuityService,
     StoryEngineService,
   ],
 })
