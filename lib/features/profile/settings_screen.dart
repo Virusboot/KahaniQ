@@ -37,9 +37,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             contentPadding: EdgeInsets.zero,
           ),
           _SettingItem(
-            title: 'Privacy',
+            title: 'Privacy Policy',
+            trailingText: 'kahaniq.enzonic.dev/privacy-policy',
             onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Your chats are private by default')),
+              const SnackBar(
+                content: Text(
+                  'Privacy Policy: https://kahaniq.enzonic.dev/privacy-policy',
+                ),
+              ),
             ),
           ),
           _SettingItem(
