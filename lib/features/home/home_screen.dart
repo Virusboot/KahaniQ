@@ -441,7 +441,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SliverToBoxAdapter(
               child: _StoryRail(
                 title: 'Explore More',
-                stories: exploreMore,
+                stories: exploreMore.isEmpty
+                    ? allStories.reversed.toList()
+                    : exploreMore,
               ),
             ),
 
