@@ -102,7 +102,15 @@ class StoryRepository {
       title: json['title'] as String? ?? 'Untitled',
       shortDescription: json['shortDescription'] as String? ?? '',
       premise: json['premise'] as String? ?? '',
-      posterUrl: json['posterUrl'] as String? ?? '',
+      posterUrl: switch (json['id'] as String? ?? '') {
+        'hindi_library_test' =>
+          'https://kahaniq.enzonic.dev/posters/purani_haveli.jpg',
+        'hidden_library_test' =>
+          'https://kahaniq.enzonic.dev/posters/hidden_library.jpg',
+        'cmxh1nqvz000313awm8t0eh2v' =>
+          'https://kahaniq.enzonic.dev/posters/monsoon_library.jpg',
+        _ => json['posterUrl'] as String? ?? '',
+      },
       mediaGallery: const [],
       genres: (json['genres'] as List?)?.map((e) => e.toString()).toList() ??
           const ['Drama'],
