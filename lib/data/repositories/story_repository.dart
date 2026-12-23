@@ -142,7 +142,7 @@ class StoryRepository {
       mediaGallery: const [],
       genres: (json['genres'] as List?)?.map((e) => e.toString()).toList() ??
           const ['Drama'],
-      language: json['language'] as String? ?? 'English',
+      language: 'Hindi',
       chatCount: '${json['chatCount'] ?? 0}',
       rating: (json['ratingAvg'] as num?)?.toDouble() ?? 4.5,
       creator: StoryCreator(
