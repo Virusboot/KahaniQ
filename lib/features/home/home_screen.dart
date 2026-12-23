@@ -344,9 +344,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             story?['title'] as String? ?? 'Interactive Story';
                         final characterName =
                             character?['name'] as String? ?? 'Character';
-                        final avatarUrl = character?['avatarUrl'] as String? ??
-                            story?['posterUrl'] as String? ??
-                            '';
+                        final avatarUrl = resolveStoryPosterUrl(
+                          storyId,
+                          character?['avatarUrl'] as String? ??
+                              story?['posterUrl'] as String?,
+                        );
                         final lastMessage =
                             thread['lastMessage'] as String? ?? 'Tap to continue';
                         return GestureDetector(
