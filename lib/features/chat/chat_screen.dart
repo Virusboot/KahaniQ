@@ -551,11 +551,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      '*${_story.shortDescription}*',
+                      '*${_story.premise.isNotEmpty ? _story.premise : _story.shortDescription}*',
+                      maxLines: 5,
+                      overflow: TextOverflow.ellipsis,
                       style: KahaniQTypography.narrativeItalic.copyWith(
-                        fontSize: 14,
+                        fontSize: 13.5,
                         height: 1.45,
                         color: KahaniQColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '🎯 Ask questions, uncover clues, and shape the story with ${_character.name.split(' ').first}.',
+                      style: KahaniQTypography.metadata.copyWith(
+                        fontSize: 12,
+                        color: KahaniQColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 10),
