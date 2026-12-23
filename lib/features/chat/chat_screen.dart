@@ -586,7 +586,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         Column(
                           children: [
                             Text(
-                              _story.ratingAvg.toStringAsFixed(1),
+                              _story.rating.toStringAsFixed(1),
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
