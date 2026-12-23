@@ -134,7 +134,11 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
               child: CircleAvatar(
                 backgroundColor: KahaniQColors.background.withValues(alpha: 0.7),
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    size: 20,
+                    color: KahaniQColors.textPrimary,
+                  ),
                   onPressed: () => context.pop(),
                 ),
               ),
@@ -146,7 +150,11 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                   backgroundColor:
                       KahaniQColors.background.withValues(alpha: 0.7),
                   child: IconButton(
-                    icon: const Icon(Icons.share_outlined, size: 20),
+                    icon: const Icon(
+                      Icons.share_outlined,
+                      size: 20,
+                      color: KahaniQColors.textPrimary,
+                    ),
                     onPressed: () {
                       Clipboard.setData(
                         ClipboardData(text: 'https://kahaniq.app/story/${story.id}'),
