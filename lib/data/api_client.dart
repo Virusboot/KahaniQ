@@ -36,7 +36,7 @@ class ApiClient {
   Future<dynamic> get(String path) async {
     final response = await http
         .get(Uri.parse('$baseUrl$path'), headers: _headers)
-        .timeout(const Duration(seconds: 8));
+        .timeout(const Duration(seconds: 20));
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return jsonDecode(response.body);
     }
@@ -50,7 +50,7 @@ class ApiClient {
           headers: _headers,
           body: jsonEncode(body),
         )
-        .timeout(const Duration(seconds: 15));
+        .timeout(const Duration(seconds: 60));
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return jsonDecode(response.body);
     }
