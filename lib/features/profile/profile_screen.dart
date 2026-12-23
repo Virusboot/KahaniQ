@@ -43,6 +43,20 @@ class ProfileScreen extends ConsumerWidget {
           vertical: 8,
         ),
         children: [
+          if (user == null) ...[
+            ElevatedButton.icon(
+              onPressed: () async {
+                await context.push('/login');
+                ref.invalidate(currentUserProvider);
+              },
+              icon: const Icon(Icons.login),
+              label: const Text('Sign In / Create Account'),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           // Top User Card -> opens My Profile
           InkWell(
             onTap: () => Navigator.of(context).push(
