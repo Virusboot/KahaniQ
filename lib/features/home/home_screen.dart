@@ -433,13 +433,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
             SliverToBoxAdapter(
               child: _StoryRail(
-                title: 'Popular Games',
-                stories: popularGames.isEmpty ? trending : popularGames,
-              ),
-            ),
-
-            SliverToBoxAdapter(
-              child: _StoryRail(
                 title: 'Top Stories',
                 stories: topStories,
               ),
