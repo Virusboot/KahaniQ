@@ -25,7 +25,10 @@ class StoryRepository {
   Future<List<StoryItem>> fetchStories() async {
     final data = await _api.get('/stories');
     if (data is List) {
-      return data.map((e) => _fromJson(e as Map<String, dynamic>)).toList();
+      return data
+          .map((e) => _fromJson(e as Map<String, dynamic>))
+          .where((s) => !s.title.startsWith('Phase 16'))
+          .toList();
     }
     return const [];
   }
@@ -34,7 +37,10 @@ class StoryRepository {
     final q = query.trim();
     final data = await _api.get('/stories?q=${Uri.encodeComponent(q)}');
     if (data is List) {
-      return data.map((e) => _fromJson(e as Map<String, dynamic>)).toList();
+      return data
+          .map((e) => _fromJson(e as Map<String, dynamic>))
+          .where((s) => !s.title.startsWith('Phase 16'))
+          .toList();
     }
     return const [];
   }
