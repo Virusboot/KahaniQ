@@ -637,6 +637,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 }
 
                 final msg = _messages[index];
+                if (!msg.isUser &&
+                    (msg.narration ?? '').trim().isEmpty &&
+                    (msg.dialogue ?? '').trim().isEmpty) {
+                  return const SizedBox.shrink();
+                }
                 if (msg.isUser) {
                   return Align(
                     alignment: Alignment.centerRight,
