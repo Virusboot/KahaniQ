@@ -496,11 +496,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _character.name,
+                      _story.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: KahaniQTypography.cardTitle.copyWith(fontSize: 15),
                     ),
                     Text(
-                      _story.genres.first,
+                      '${_character.name} • ${_story.genres.firstOrNull ?? 'Story'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: KahaniQTypography.metadata,
                     ),
                   ],
