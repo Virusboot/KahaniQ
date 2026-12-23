@@ -109,6 +109,10 @@ class StoryRepository {
           'https://kahaniq.enzonic.dev/posters/hidden_library.jpg',
         'cmxh1nqvz000313awm8t0eh2v' =>
           'https://kahaniq.enzonic.dev/posters/monsoon_library.jpg',
+        'cmxzu6jxi00040coe6tcz6v7x' =>
+          'https://kahaniq.enzonic.dev/posters/campus_queen.jpg',
+        'cmxzu9okw00090coe58ahkeyq' =>
+          'https://kahaniq.enzonic.dev/posters/the_cold_ceo.jpg',
         _ => json['posterUrl'] as String? ?? '',
       },
       mediaGallery: const [],
