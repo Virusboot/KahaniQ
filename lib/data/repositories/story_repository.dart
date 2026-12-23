@@ -125,6 +125,10 @@ class StoryRepository {
           'https://kahaniq.enzonic.dev/posters/his_obsession.jpg',
         'cmxzwgy0p000y0coeljzn3txb' =>
           'https://kahaniq.enzonic.dev/posters/professor_my_love.jpg',
+        'cmxzwhx5600130coes7apnm86' =>
+          'https://kahaniq.enzonic.dev/posters/the_secret_wife.jpg',
+        'cmxzwimpt00180coee3x8t6u2' =>
+          'https://kahaniq.enzonic.dev/posters/our_second_chance.jpg',
         _ => json['posterUrl'] as String? ?? '',
       },
       mediaGallery: const [],
