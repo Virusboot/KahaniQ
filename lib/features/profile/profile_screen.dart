@@ -5,6 +5,7 @@ import '../../core/theme/kahaniq_colors.dart';
 import '../../core/theme/kahaniq_spacing.dart';
 import '../../core/theme/kahaniq_typography.dart';
 import '../../data/repositories/chat_wallet_repository.dart';
+import '../../data/repositories/story_repository.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -242,39 +243,45 @@ class ProfileScreen extends ConsumerWidget {
               );
             },
           ),
-          const Divider(height: 24),
-          _ProfileRow(
-            icon: Icons.logout_rounded,
-            title: 'Log out',
-            iconColor: KahaniQColors.secondaryAccent,
-            showChevron: false,
-            onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  backgroundColor: KahaniQColors.card,
-                  title: const Text('Log out'),
-                  content: const Text('Are you sure you want to log out of KAHANIQ?'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text('Cancel'),
+          if (user != null) ...[
+            const Divider(height: 24),
+            _ProfileRow(
+              icon: Icons.logout_rounded,
+              title: 'Log out',
+              iconColor: KahaniQColors.secondaryAccent,
+              showChevron: false,
+              onTap: () {
+                showDialog<void>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    backgroundColor: KahaniQColors.card,
+                    title: const Text('Log out'),
+                    content: const Text(
+                      'Are you sure you want to log out of KAHANIQ?',
                     ),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.of(ctx).pop();
-                        context.go('/onboarding');
-                      },
-                      child: const Text(
-                        'Log out',
-                        style: TextStyle(color: KahaniQColors.secondaryAccent),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        child: const Text('Cancel'),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(ctx).pop();
+                          ref.read(apiClientProvider).setToken(null);
+                          ref.invalidate(currentUserProvider);
+                          context.go('/onboarding');
+                        },
+                        child: const Text(
+                          'Log out',
+                          style: TextStyle(color: KahaniQColors.secondaryAccent),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
         ],
       ),
     );
