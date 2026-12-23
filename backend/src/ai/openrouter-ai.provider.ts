@@ -19,9 +19,9 @@ export class OpenRouterAiProvider implements AiProvider {
 
   getCandidateModels(): string[] {
     return [
-      process.env.OPENROUTER_PRIMARY_MODEL ?? 'google/gemma-4-26b-a4b-it:free',
-      process.env.OPENROUTER_SECONDARY_MODEL ?? 'google/gemma-4-31b-it:free',
-      process.env.OPENROUTER_FALLBACK_MODEL ?? 'meta/muse-ember-1.1:free',
+      process.env.OPENROUTER_PRIMARY_MODEL ?? 'openrouter/free',
+      process.env.OPENROUTER_SECONDARY_MODEL ?? 'google/gemma-4-26b-a4b-it:free',
+      process.env.OPENROUTER_FALLBACK_MODEL ?? 'google/gemma-4-31b-it:free',
     ].filter((m, idx, arr) => Boolean(m?.trim()) && arr.indexOf(m) === idx);
   }
 
@@ -63,7 +63,7 @@ export class OpenRouterAiProvider implements AiProvider {
   ): Promise<AiGeneratedTurn> {
     const timeoutMs = process.env.OPENROUTER_TIMEOUT_MS
       ? Number(process.env.OPENROUTER_TIMEOUT_MS)
-      : 30000;
+      : 10000;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     const start = Date.now();
