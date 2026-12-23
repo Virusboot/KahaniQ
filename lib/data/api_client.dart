@@ -24,6 +24,8 @@ class ApiClient {
   final String baseUrl;
   String? _accessToken;
 
+  bool get isLoggedIn => _accessToken != null && _accessToken!.isNotEmpty;
+
   void setToken(String? token) {
     _accessToken = token;
   }

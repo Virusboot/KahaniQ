@@ -520,6 +520,106 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         children: [
           Column(
             children: [
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(
+                  KahaniQSpacing.pageHorizontal,
+                  8,
+                  KahaniQSpacing.pageHorizontal,
+                  0,
+                ),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: KahaniQColors.card,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: KahaniQColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: KahaniQColors.secondaryAccent.withValues(
+                              alpha: 0.16,
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            (_story.genres.firstOrNull ?? 'Story')
+                                .toUpperCase(),
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: KahaniQColors.secondaryAccent,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _story.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: KahaniQTypography.body.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _story.shortDescription,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: KahaniQTypography.secondary.copyWith(fontSize: 12.5),
+                    ),
+                  ],
+                ),
+              ),
+              if (!ref.watch(apiClientProvider).isLoggedIn)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(
+                    KahaniQSpacing.pageHorizontal,
+                    10,
+                    KahaniQSpacing.pageHorizontal,
+                    0,
+                  ),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: KahaniQColors.secondaryAccent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: KahaniQColors.secondaryAccent.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Sign in to start chatting and save your story progress.',
+                          style: TextStyle(fontSize: 12.5),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: () async {
+                          await context.push('/login');
+                          if (mounted) setState(() {});
+                        },
+                        child: const Text('Sign In'),
+                      ),
+                    ],
+                  ),
+                ),
               Expanded(
             child: ListView.builder(
               controller: _scrollController,
