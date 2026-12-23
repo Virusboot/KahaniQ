@@ -9,6 +9,7 @@ abstract final class KahaniQTheme {
     final base = ThemeData.dark(useMaterial3: true);
     return base.copyWith(
       scaffoldBackgroundColor: KahaniQColors.background,
+      iconTheme: const IconThemeData(color: KahaniQColors.textPrimary),
       colorScheme: const ColorScheme.dark(
         primary: KahaniQColors.brandAccent,
         secondary: KahaniQColors.secondaryAccent,
