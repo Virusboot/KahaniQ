@@ -113,6 +113,18 @@ class StoryRepository {
           'https://kahaniq.enzonic.dev/posters/campus_queen.jpg',
         'cmxzu9okw00090coe58ahkeyq' =>
           'https://kahaniq.enzonic.dev/posters/the_cold_ceo.jpg',
+        'cmxzucw48000e0coelriqleiz' =>
+          'https://kahaniq.enzonic.dev/posters/between_two_hearts.jpg',
+        'cmxzudjhe000j0coeaa45e465' =>
+          'https://kahaniq.enzonic.dev/posters/the_forced_marriage.jpg',
+        'cmxzuet0l000l0coex44w0754' =>
+          'https://kahaniq.enzonic.dev/posters/my_ips_officer.jpg',
+        'cmxzugp7h000q0coe16bwin5x' =>
+          'https://kahaniq.enzonic.dev/posters/the_broken_girl.jpg',
+        'cmxzurvx300040cqerbtg5uiv' =>
+          'https://kahaniq.enzonic.dev/posters/his_obsession.jpg',
+        'cmxzwgy0p000y0coeljzn3txb' =>
+          'https://kahaniq.enzonic.dev/posters/professor_my_love.jpg',
         _ => json['posterUrl'] as String? ?? '',
       },
       mediaGallery: const [],
