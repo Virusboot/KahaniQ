@@ -58,6 +58,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
           ],
+          if (user != null) ...[
           // Top User Card -> opens My Profile
           InkWell(
             onTap: () => Navigator.of(context).push(
@@ -163,6 +164,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
+          ],
           Text('Settings', style: KahaniQTypography.sectionHeading),
           const SizedBox(height: 8),
           _ProfileRow(
