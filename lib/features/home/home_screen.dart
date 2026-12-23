@@ -141,13 +141,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(width: KahaniQSpacing.md),
                     GestureDetector(
                       onTap: () => context.push('/profile'),
-                      child: const CircleAvatar(
-                        radius: 17,
-                        backgroundColor: KahaniQColors.elevated,
-                        backgroundImage: NetworkImage(
-                          'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&q=80',
-                        ),
-                      ),
+                      child: ref.watch(apiClientProvider).isLoggedIn
+                          ? const CircleAvatar(
+                              radius: 17,
+                              backgroundColor: KahaniQColors.elevated,
+                              backgroundImage: NetworkImage(
+                                'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&q=80',
+                              ),
+                            )
+                          : const CircleAvatar(
+                              radius: 17,
+                              backgroundColor: KahaniQColors.elevated,
+                              child: Icon(
+                                Icons.person_outline,
+                                size: 18,
+                                color: KahaniQColors.textSecondary,
+                              ),
+                            ),
                     ),
                   ],
                 ),
