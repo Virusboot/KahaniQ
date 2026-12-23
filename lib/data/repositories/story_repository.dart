@@ -47,6 +47,12 @@ String resolveStoryPosterUrl(String storyId, String? rawUrl) =>
         'https://kahaniq.enzonic.dev/posters/our_second_chance.jpg',
       'cmy03eiqh00040ctlpkr6sjpe' =>
         'https://kahaniq.enzonic.dev/posters/the_gamers_love.jpg',
+      'cmy03ybf6000b0cqrzxy9b3ja' =>
+        'https://kahaniq.enzonic.dev/posters/the_other_side_of_love.jpg',
+      'cmy03x7tb00060cqriohrwib9' =>
+        'https://kahaniq.enzonic.dev/posters/the_forbidden_realm.jpg',
+      'cmy03w8rz00010cqreasbgawl' =>
+        'https://kahaniq.enzonic.dev/posters/the_last_witness.jpg',
       _ => rawUrl ?? '',
     };
 
