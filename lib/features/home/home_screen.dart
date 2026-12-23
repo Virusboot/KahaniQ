@@ -303,8 +303,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 height: 108,
                 child: ref.watch(conversationsProvider).when(
                   loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (_, __) => const Center(
-                    child: Text('Could not load recent chats'),
+                  error: (_, __) => Center(
+                    child: TextButton(
+                      onPressed: () => context.push('/login'),
+                      child: const Text('Sign in to continue your chats'),
+                    ),
                   ),
                   data: (threads) {
                     if (threads.isEmpty) {

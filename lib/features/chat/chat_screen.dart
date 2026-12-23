@@ -159,9 +159,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isTyping = false);
+      final isUnauthorized = e.toString().contains('(401)');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not reach story server. Please try again.'),
+        SnackBar(
+          content: Text(
+            isUnauthorized
+                ? 'Please sign in to chat with characters.'
+                : 'Could not reach story server. Please try again.',
+          ),
+          action: isUnauthorized
+              ? SnackBarAction(
+                  label: 'Sign In',
+                  onPressed: () => context.push('/login'),
+                )
+              : null,
         ),
       );
     }
