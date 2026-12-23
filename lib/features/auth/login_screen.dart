@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/kahaniq_colors.dart';
 import '../../core/theme/kahaniq_typography.dart';
+import '../../data/repositories/chat_wallet_repository.dart';
 import '../../data/repositories/story_repository.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -65,6 +66,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         throw Exception('Missing access token');
       }
       api.setToken(token);
+      ref.invalidate(currentUserProvider);
+      ref.invalidate(conversationsProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
   ApiClient({String? baseUrl})
@@ -24,10 +25,24 @@ class ApiClient {
   final String baseUrl;
   String? _accessToken;
 
+  static const _tokenKey = 'kahaniq_access_token';
+
   bool get isLoggedIn => _accessToken != null && _accessToken!.isNotEmpty;
+
+  Future<void> restoreToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    _accessToken = prefs.getString(_tokenKey);
+  }
 
   void setToken(String? token) {
     _accessToken = token;
+    SharedPreferences.getInstance().then((prefs) {
+      if (token == null || token.isEmpty) {
+        prefs.remove(_tokenKey);
+      } else {
+        prefs.setString(_tokenKey, token);
+      }
+    });
   }
 
   Map<String, String> get _headers => {

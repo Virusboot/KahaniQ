@@ -2,10 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/kahaniq_theme.dart';
+import 'data/repositories/story_repository.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: KahaniQApp()));
+  final container = ProviderContainer();
+  await container.read(apiClientProvider).restoreToken();
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: const KahaniQApp(),
+    ),
+  );
 }
 
 /// Prevents Android 12+ StretchingOverscrollIndicator from distorting
