@@ -532,58 +532,39 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   KahaniQSpacing.pageHorizontal,
                   0,
                 ),
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: KahaniQColors.card,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: KahaniQColors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: KahaniQColors.secondaryAccent.withValues(
-                              alpha: 0.16,
-                            ),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            (_story.genres.firstOrNull ?? 'Story')
-                                .toUpperCase(),
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: KahaniQColors.secondaryAccent,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _story.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: KahaniQTypography.body.copyWith(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
                     Text(
-                      _story.shortDescription,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: KahaniQTypography.secondary.copyWith(fontSize: 12.5),
+                      '✨ ${_story.genres.firstOrNull ?? 'Story'} • ${_character.name}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: KahaniQColors.secondaryAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '*${_story.shortDescription}*',
+                      style: KahaniQTypography.narrativeItalic.copyWith(
+                        fontSize: 14,
+                        height: 1.45,
+                        color: KahaniQColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '${_character.name.split(' ').first}: "Main tumhara intezaar kar rahi thi... batao, aage kya karna hai?"',
+                      style: KahaniQTypography.body.copyWith(
+                        fontSize: 14,
+                        height: 1.4,
+                      ),
                     ),
                   ],
                 ),
