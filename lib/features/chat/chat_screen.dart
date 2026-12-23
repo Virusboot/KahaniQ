@@ -535,45 +535,125 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: KahaniQColors.card,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: KahaniQColors.border),
                 ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '✨ ${_story.genres.firstOrNull ?? 'Story'} • ${_character.name}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: KahaniQColors.secondaryAccent,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: KahaniQImage(
+                        url: _story.posterUrl,
+                        width: 110,
+                        height: 145,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Text(
-                      '*${_story.premise.isNotEmpty ? _story.premise : _story.shortDescription}*',
-                      maxLines: 5,
+                      _story.shortDescription,
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: KahaniQTypography.narrativeItalic.copyWith(
-                        fontSize: 13.5,
-                        height: 1.45,
-                        color: KahaniQColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '🎯 Ask questions, uncover clues, and shape the story with ${_character.name.split(' ').first}.',
-                      style: KahaniQTypography.metadata.copyWith(
-                        fontSize: 12,
-                        color: KahaniQColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      '${_character.name.split(' ').first}: "Main tumhara intezaar kar rahi thi... batao, aage kya karna hai?"',
                       style: KahaniQTypography.body.copyWith(
-                        fontSize: 14,
-                        height: 1.4,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Column(
+                          children: [
+                            Text(
+                              '${_story.chatCount}',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFFFA756),
+                              ),
+                            ),
+                            const Text(
+                              'Played',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: KahaniQColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Column(
+                          children: [
+                            Text(
+                              _story.ratingAvg.toStringAsFixed(1),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: KahaniQColors.textPrimary,
+                              ),
+                            ),
+                            const Text(
+                              'Rating',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: KahaniQColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Column(
+                          children: [
+                            Text(
+                              'Free',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFE6BC69),
+                              ),
+                            ),
+                            Text(
+                              'Per Message',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: KahaniQColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: KahaniQColors.background,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFFFFA756).withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            '📖 Play Guide',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFFFA756),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${_character.name.split(' ').first}: "Main tumhara intezaar kar rahi thi... choice is yours 😉"',
+                            style: KahaniQTypography.secondary.copyWith(
+                              fontSize: 12.5,
+                              color: KahaniQColors.textPrimary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
