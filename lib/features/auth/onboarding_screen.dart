@@ -17,8 +17,7 @@ class OnboardingScreen extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           const KahaniQImage(
-            url:
-                'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1000&q=80',
+            url: 'https://kahaniq.enzonic.dev/posters/hidden_library.jpg',
           ),
           Container(
             decoration: const BoxDecoration(
